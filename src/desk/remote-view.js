@@ -2,8 +2,7 @@
 // painted for the time of day (morning, midday, the aperol hour, blue hour,
 // night) and the weather (clouds, rain). One SVG, redrawn only when the
 // light or the weather changes, so it costs nothing while you scroll.
-// The display (desk.js) draws it too, at the top of its panels: keep this
-// file Safari 12 safe.
+// Keep it Safari 12 safe, in case the display wants it one day.
 
 const W = 1200, H = 260, SEA = 182; // viewBox and the horizon
 const MOON = 640;

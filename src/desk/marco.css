@@ -1,34 +1,12 @@
-/* Marco's look on the display, matching the remote (src/desk/remote.css):
-   calm surfaces, indigo text and one blue for what's chosen and the main
-   action. No orange on controls: Aperol lives only in the painted view.
-   Playfair Display for titles and the clock, JetBrains Mono for everything
-   short (labels, numbers, buttons), the system sans only for sentences.
-   The panels (up next, timer, wifi) open with the painted Amalfi view
-   (src/desk/remote-view.js), and after sunset they go dark, like the
-   remote's dark mode, so the display doesn't glare at night (body.is-dusk,
-   set by desk.js).
+/* Marco's look on the display: the remote's colours (src/desk/remote.css)
+   without its Amalfi touches. Calm dark surfaces, light text and one blue for
+   what's chosen and the main action, no orange. JetBrains Mono everywhere,
+   the clock and titles too. Always dark, like the remote's dark mode: a
+   screen on the wall shouldn't glare, by day or at night.
    Loaded after desk.css, so it restyles: layout lives there. Safari 12:
    no gap on flex, no :is(), no color-mix(), no clamp(), no inset. */
 
 :root {
-  --bg: #f7f3ea;
-  --surface: #ffffff;
-  --subtle: #efe9dd;
-  --line: rgba(31, 35, 88, 0.1);
-  --line-strong: rgba(31, 35, 88, 0.18);
-  --ink: #1f2358;
-  --muted: #4b5480;
-  --accent: #2f66a8;
-  --accent-soft: #eaf1f9;
-  --pill-line: rgba(47, 102, 168, 0.35);
-  --crema: #fff7ee;
-  --shadow: rgba(31, 35, 88, 0.12);
-  --display: "Playfair Display", Georgia, "Times New Roman", serif;
-  --mono: "JetBrains Mono", Menlo, monospace;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-/* after sunset: the remote's dark mode */
-body.is-dusk {
   --bg: #0c0d10;
   --surface: #15161b;
   --subtle: #1e2026;
@@ -39,7 +17,10 @@ body.is-dusk {
   --accent: #5287c8;
   --accent-soft: rgba(82, 135, 200, 0.16);
   --pill-line: rgba(82, 135, 200, 0.45);
+  --crema: #fff7ee;
   --shadow: rgba(0, 0, 0, 0.45);
+  --display: "JetBrains Mono", Menlo, monospace; /* one font on the display */
+  --mono: "JetBrains Mono", Menlo, monospace;
 }
 
 /* ---- type ---- */
@@ -54,7 +35,7 @@ body.desk,
   font-feature-settings: "lnum" 1, "tnum" 1;
 }
 .desk-time.is-grid { font-family: var(--mono); }
-.desk-time { letter-spacing: -0.01em; }
+.desk-time { letter-spacing: -0.04em; }
 .desk-ampm { font-family: var(--mono); font-style: normal; font-weight: 500; font-size: 0.32em; margin-left: 0.3em; }
 .desk-day,
 .desk-np-label { font-style: normal; }
@@ -68,7 +49,7 @@ body.desk,
 .desk-empty,
 .set-note,
 .desk-np-note,
-.desk-full-note { font-family: var(--sans); }
+.desk-full-note { font-family: var(--mono); }
 
 /* ---- over the wallpaper and photos: cream with a soft shadow ---- */
 .desk-time,
@@ -82,7 +63,7 @@ body.desk,
 .desk-weather b { color: #1f2358; background: var(--crema); font-weight: 700; }
 .desk-soon-row.is-today { color: #ffffff; font-weight: 700; }
 .desk-art-ascii { background: #1f2358; }
-.desk-net { background: var(--surface); color: var(--ink); box-shadow: 0 0.6vmin 2vmin var(--shadow); font-family: var(--sans); }
+.desk-net { background: var(--surface); color: var(--ink); box-shadow: 0 0.6vmin 2vmin var(--shadow); }
 .desk-dots i { background: rgba(255, 247, 238, 0.4); }
 .desk-dots i.on { background: var(--crema); }
 
@@ -91,63 +72,6 @@ body.desk,
   background: var(--bg);
   color: var(--ink);
 }
-.desk-inner { padding-top: calc(var(--vh, 1vh) * 4); padding-bottom: calc(var(--vh, 1vh) * 4); }
-
-/* the view across the top, the panel's name in its sky */
-.desk-view {
-  position: relative;
-  overflow: hidden;
-  -webkit-flex: none;
-  flex: none;
-  height: calc(var(--vh, 1vh) * 26);
-  margin-bottom: calc(var(--vh, 1vh) * 3.5);
-  padding: calc(var(--vh, 1vh) * 3.6) 3.6vmin;
-  box-sizing: border-box;
-  border-radius: 2vmin;
-  background: #a9d1f1;
-  -webkit-align-items: flex-start;
-  align-items: flex-start;
-  -webkit-justify-content: flex-start;
-  justify-content: flex-start;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-}
-.desk-view-art,
-.desk-view-art svg {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-/* grain only on the painting, as on the remote */
-.desk-view:after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 0 0.34 1.1 0 0 0 -0.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  opacity: 0.5;
-}
-.desk-view.is-dusk:after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.93 1.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 140px 140px;
-  opacity: 0.4;
-}
-.desk-view .desk-prompt,
-.desk-view .desk-today { position: relative; z-index: 1; }
-.desk-view .desk-prompt { font-size: 6vmin; line-height: 1.05; color: #1f2358; }
-.desk-view .desk-cmd { color: inherit; }
-.desk-view .desk-today { margin-top: 1.2vmin; font-size: 2.2vmin; color: #1f2358; opacity: 0.8; }
-.desk-view.is-dusk .desk-prompt,
-.desk-view.is-dusk .desk-today { color: var(--crema); text-shadow: 0 1px 1.6vmin rgba(13, 17, 48, 0.5); }
 
 .desk-head { font-family: var(--display); }
 .desk-prompt { font-weight: 700; color: var(--ink); }
@@ -166,7 +90,7 @@ body.desk,
 }
 .desk-row { color: var(--ink); border-bottom-color: var(--line); font-size: 3vmin; padding-top: calc(var(--vh, 1vh) * 1.9); padding-bottom: calc(var(--vh, 1vh) * 1.9); }
 .desk-when { width: 7.4em; color: var(--muted); font-size: 0.8em; font-weight: 500; }
-.desk-title { font-family: var(--display); font-weight: 700; font-size: 1.12em; }
+.desk-title { font-weight: 700; }
 .desk-date { color: var(--muted); font-size: 0.72em; }
 .desk-empty,
 .desk-status { color: var(--muted); }
