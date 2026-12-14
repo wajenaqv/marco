@@ -85,7 +85,6 @@ function drawForm() {
   $("date-save").textContent = editing == null ? "add date" : "save changes";
   $("date-cancel").hidden = editing == null;
   $("date-form-title").textContent = editing == null ? "Add a date" : "Edit date";
-  $("date-kicker").textContent = editing == null ? "new date" : "editing";
 }
 function resetForm() {
   editing = null;
@@ -178,6 +177,7 @@ function sendDate(method, body, id) {
     return drawDates();
   }
   sayEl.textContent = "Saving…";
+  busy("date-form", true);
   api("/api/desk/items" + (method === "DELETE" ? "?id=" + id : ""), { method: method, json: body || undefined })
     .then(both)
     .then((r) => {
@@ -188,7 +188,8 @@ function sendDate(method, body, id) {
       sayEl.textContent = method === "DELETE" ? "Removed." : "Saved: on the display within a few seconds.";
       nudge(); // a new state, so the display asks for the dates again
     })
-    .catch((err) => (sayEl.textContent = err.message));
+    .catch((err) => (sayEl.textContent = err instanceof TypeError ? "Couldn't reach the server: check the connection and try again." : err.message))
+    .then(() => busy("date-form", false));
 }
 $("date-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -215,6 +216,11 @@ $("date-cancel").addEventListener("click", () => {
   drawDates();
 });
 drawForm();
+
+/** disable a form's buttons while it saves, so a second tap can't send twice */
+function busy(form, on) {
+  Array.prototype.forEach.call($(form).querySelectorAll("button"), (b) => (b.disabled = on));
+}
 
 // ---- QR codes, drawn here as a preview ----
 function drawQr(box, text, label) {
@@ -312,6 +318,7 @@ function sendWifi(method, body) {
     return done(w);
   }
   sayEl.textContent = "Saving…";
+  busy("wifi-form", true);
   api("/api/desk/wifi", { method: method, json: body || undefined })
     .then(both)
     .then((r) => {
@@ -320,7 +327,8 @@ function sendWifi(method, body) {
       done(r[1].wifi);
       nudge();
     })
-    .catch((err) => (sayEl.textContent = err.message));
+    .catch((err) => (sayEl.textContent = err instanceof TypeError ? "Couldn't reach the server: check the connection and try again." : err.message))
+    .then(() => busy("wifi-form", false));
 }
 $("wifi-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -334,7 +342,25 @@ $("wifi-form").addEventListener("submit", (e) => {
 });
 $("wifi-ssid").addEventListener("input", drawWifiQr);
 $("wifi-pass").addEventListener("input", drawWifiQr);
-$("wifi-forget").addEventListener("click", () => sendWifi("DELETE"));
+// forgetting loses the saved password, so it asks once first
+let forgetAt = 0;
+$("wifi-forget").addEventListener("click", () => {
+  const b = $("wifi-forget");
+  if (Date.now() - forgetAt > 4000) {
+    forgetAt = Date.now();
+    b.textContent = "yes, forget the wi-fi";
+    b.classList.add("is-on");
+    setTimeout(() => {
+      b.textContent = "forget it";
+      b.classList.remove("is-on");
+    }, 4000);
+    return;
+  }
+  forgetAt = 0;
+  b.textContent = "forget it";
+  b.classList.remove("is-on");
+  sendWifi("DELETE");
+});
 
 // ---- spotify jam ----
 // Only Spotify's own links are taken; it lapses after 6 hours
@@ -373,6 +399,7 @@ function sendJam(method, link) {
     return nudge();
   }
   sayEl.textContent = "Saving…";
+  busy("jam-form", true);
   api("/api/desk/jam", { method: method, json: link ? { link: link } : undefined })
     .then(both)
     .then((r) => {
@@ -383,7 +410,8 @@ function sendJam(method, link) {
       sayEl.textContent = method === "DELETE" ? "Cleared." : "On the display's Wi-Fi screen.";
       nudge();
     })
-    .catch((err) => (sayEl.textContent = err.message));
+    .catch((err) => (sayEl.textContent = err instanceof TypeError ? "Couldn't reach the server: check the connection and try again." : err.message))
+    .then(() => busy("jam-form", false));
 }
 $("jam-form").addEventListener("submit", (e) => {
   e.preventDefault();

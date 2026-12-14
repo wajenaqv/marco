@@ -202,7 +202,6 @@ function buildEditor() {
   ed.dlg.appendChild(panel);
   const head = el("div", "card-head");
   const h = el("div");
-  h.appendChild(el("p", "kicker", "photo"));
   const t = el("h2", "", "Edit crop");
   t.id = "crop-title";
   h.appendChild(t);
@@ -295,6 +294,7 @@ function buildEditor() {
   };
   ed.box.addEventListener("pointerup", up);
   ed.box.addEventListener("pointercancel", up);
+  ed.box.addEventListener("lostpointercapture", up);
   ed.box.addEventListener(
     "wheel",
     (e) => {

@@ -72,11 +72,10 @@ function row(parent, label, note, ctl, opts) {
   if (o.on) sync((s) => r.classList.toggle("is-dim", !o.on(s)));
   return r;
 }
-function card(parent, kicker, title, tint) {
+function card(parent, title, tint) {
   const c = el("article", "card " + tint);
   const h = el("div", "card-head");
   const d = el("div");
-  d.appendChild(el("p", "kicker", kicker));
   d.appendChild(el("h2", "", title));
   h.appendChild(d);
   c.appendChild(h);
@@ -188,7 +187,7 @@ function paintFaces() {
 }
 
 function clockCard(box) {
-  const c = card(box, "the time", "Clock", "tint-sky");
+  const c = card(box, "Clock", "tint-sky");
   // the styles, each drawn by the display's own clock code over the current wallpaper
   const tiles = el("div", "tiles tiles-clock");
   clockFaces = [];
@@ -260,7 +259,7 @@ function clockCard(box) {
 }
 
 function wallCard(box) {
-  const c = card(box, "behind everything", "Wallpaper", "tint-lemon");
+  const c = card(box, "Wallpaper", "tint-lemon");
   const groups = [
     ["fills the screen", "the best fit for an old, non-OLED screen", WALLS.slice(0, 4)],
     ["on black", "these look greyer on a screen that isn't OLED", WALLS.slice(4)],
@@ -288,7 +287,7 @@ function wallCard(box) {
 }
 
 function lightCard(box) {
-  const c = card(box, "brightness", "Light & night", "tint-leaf");
+  const c = card(box, "Light & night", "tint-leaf");
   const dims = DIMS.map((d, i) => [i, d]);
   row(c, "dim the background", "the clock and date stay bright", seg(dims, (s) => s.bgDim, (x, v) => (x.bgDim = v)));
   row(c, "dim everything", "", seg(dims, (s) => s.dim, (x, v) => (x.dim = v)));
@@ -331,7 +330,7 @@ function lightCard(box) {
 }
 
 function displayCard(box) {
-  const c = card(box, "the screen itself", "Display", "tint-sand");
+  const c = card(box, "Display", "tint-sand");
   const orient = el("div", "tiles tiles-orient");
   [["auto", "auto"], ["landscape", "landscape"], ["portrait", "portrait"]].forEach((o) => {
     const b = el("button", "tile tile-icon");
@@ -359,7 +358,7 @@ export function cutout(s) {
   return { W: W, H: H, t: px(s.fT, H), b: px(s.fB, H), l: px(s.fL, W), r: px(s.fR, W) };
 }
 function frameCard(box) {
-  const c = card(box, "picture frame", "Fit to frame", "tint-sky");
+  const c = card(box, "Fit to frame", "tint-sky");
   row(c, "fit to frame", "keeps the clock and photos inside the mat's opening", sw("fit to frame", (s) => s.frame, (x, v) => {
     x.frame = v;
     x.frameAt = v ? Date.now() : 0;
@@ -401,7 +400,7 @@ function frameCard(box) {
 }
 
 function screensCard(box) {
-  const c = card(box, "swiping on the display", "Screens", "tint-lemon");
+  const c = card(box, "Screens", "tint-lemon");
   const list = el("ol", "order");
   sync((s) => {
     const R = s.row;
@@ -462,7 +461,7 @@ function screensCard(box) {
 }
 
 function infoCard(box) {
-  const c = card(box, "beside the clock", "On screen", "tint-leaf");
+  const c = card(box, "On screen", "tint-leaf");
   row(c, "weather", "temperature and humidity under the date", sw("weather", (s) => s.weather, (x, v) => (x.weather = v)), { inline: true });
   row(c, "coming up", "dates that are close, under the weather", sw("coming up", (s) => s.soon, (x, v) => (x.soon = v)), { inline: true });
   row(c, "within", "", seg(SOON_DAYS, (s) => s.soonDays, (x, v) => (x.soonDays = v)), { on: (s) => s.soon });

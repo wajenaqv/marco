@@ -75,14 +75,14 @@ export function load() {
   api("/api/desk/state")
     .then((res) => {
       if (res.status === 403) throw new Error("this key doesn't work");
-      if (!res.ok) throw new Error("couldn't load (" + res.status + ")");
+      if (!res.ok) throw new Error("can't load (" + res.status + "): retrying");
       return res.json();
     })
     .then((data) => {
       got(data, sent);
       say("connected");
     })
-    .catch((err) => say(err.message, "error"));
+    .catch((err) => say(err instanceof TypeError ? "offline: retrying every 10 s" : err.message, "error"));
 }
 
 /** Change the settings: fn edits a copy; only what differs is sent, so this
@@ -115,7 +115,7 @@ export function change(fn) {
         location.reload();
         throw new Error("updating this page");
       }
-      if (!res.ok) throw new Error("couldn't send (" + res.status + ")");
+      if (!res.ok) throw new Error("not saved (" + res.status + "): try again");
       return res.json();
     })
     .then((data) => {
@@ -125,7 +125,7 @@ export function change(fn) {
     })
     .catch((err) => {
       state.busy = false;
-      say(err.message, "error");
+      say(err instanceof TypeError ? "not saved: offline? try again" : err.message, "error");
     });
 }
 /** A new state with nothing changed, so the display fetches photos, dates,
