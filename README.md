@@ -97,12 +97,14 @@ Then set up the device: [iPad](docs/devices.md#ipad) ·
 [Android tablet or phone](docs/devices.md#android-tablets-and-phones) ·
 [laptop or computer](docs/devices.md#laptops-and-desktop-computers)
 
-For Spotify, run `bun run spotify` ([guide](docs/spotify.md)). To do every
-step by hand instead, see the [manual setup](docs/setup.md).
+For Spotify, run `bun run spotify` ([guide](docs/spotify.md)). New to Cloudflare, or want to
+do each step by hand? The [step-by-step guide](docs/setup.md) starts from
+making the account and covers your own domain, free plan limits, updating
+and common errors.
 
 ## Docs
 
-- [Setup by hand](docs/setup.md): each step the setup script does
+- [Setup, step by step](docs/setup.md): from a new Cloudflare account to your own domain, free plan limits and common errors
 - [Devices](docs/devices.md): iPads, Android tablets and phones, laptops, and the frame build
 - [Features](docs/features.md): every screen, gesture and setting
 - [Spotify](docs/spotify.md): song, album art and controls

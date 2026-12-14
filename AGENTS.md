@@ -38,6 +38,11 @@ says so.
      login` in their own terminal, then run the setup again.
    - The script is safe to run again: it skips what's already done. Each run
      makes a new pair of keys (old keys keep working).
+   - If it stops, it prints Wrangler's error and, for common ones, what to do.
+     The fixes are in `docs/setup.md#if-something-goes-wrong`. Two need the
+     user: choosing a workers.dev subdomain in the Cloudflare dashboard
+     (Workers & Pages), and, when their login sees more than one account,
+     which account to use (then set `CLOUDFLARE_ACCOUNT_ID`). Ask, don't guess.
 5. **Report back** with the two links the script printed (also saved in
    `marco-links.txt`, which git ignores):
    - the display link, to open on the old device

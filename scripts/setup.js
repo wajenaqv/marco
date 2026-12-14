@@ -9,7 +9,7 @@
 //   3. creates the tables (worker/desk.sql)
 //   4. looks up your city for the weather and writes it into wrangler.jsonc
 //   5. builds and deploys the site
-//   6. makes two keys, one for the iPad and one for the remote, and prints
+//   6. makes two keys, one for the display and one for the remote, and prints
 //      the two links to open (also saved to marco-links.txt, which git ignores)
 //
 // Options: --city "<name>"  --skip-deploy  --skip-keys  --yes (no questions;
@@ -43,6 +43,17 @@ const fail = (s) => {
   console.error(`\n   ✗ ${s}\n`);
   process.exit(1);
 };
+
+// What to do about Wrangler errors a first-time Cloudflare user is likely to hit
+function hint(out) {
+  if (/more than one account|multiple accounts/i.test(out))
+    return "\n   Your login can see more than one Cloudflare account. Pick one: copy its Account ID from `bunx wrangler whoami`,\n   then run `CLOUDFLARE_ACCOUNT_ID=<id> bun run setup` (PowerShell: `$env:CLOUDFLARE_ACCOUNT_ID=\"<id>\"; bun run setup`).";
+  if (/workers\.dev/i.test(out) && /subdomain/i.test(out))
+    return "\n   Your account has no workers.dev subdomain yet. Open https://dash.cloudflare.com, go to Workers & Pages,\n   and choose a subdomain when it asks (any name). Then run `bun run setup` again.";
+  if (/authentication error|not authenticated|code: 10000/i.test(out))
+    return "\n   Cloudflare didn't accept the sign-in. Run `bunx wrangler login` again, then `bun run setup`.";
+  return "";
+}
 
 // Runs Wrangler from this project's node_modules (falls back to bunx/npx).
 function wrangler(argv, { show = false, input } = {}) {
@@ -108,7 +119,7 @@ if (config.includes("YOUR_D1_DATABASE_ID")) {
       id = (rows.find((r) => r.name === DB) || {}).uuid || null;
     } catch {}
   }
-  if (!id) fail(`Couldn't make the database. Wrangler said:\n${made.out}`);
+  if (!id) fail(`Couldn't make the database. Wrangler said:\n${made.out}${hint(made.out)}`);
   writeConfig(config.replace("YOUR_D1_DATABASE_ID", id));
   ok(`database "${DB}" ready, id saved in ${CONFIG}`);
 } else ok(`database already set in ${CONFIG}`);
@@ -116,7 +127,7 @@ if (config.includes("YOUR_D1_DATABASE_ID")) {
 // 3. tables
 step(3, "Tables");
 const schema = wrangler(["d1", "execute", DB, "--remote", "--file", "worker/desk.sql", "--yes"]);
-if (schema.code !== 0) fail(`Couldn't create the tables. Wrangler said:\n${schema.out}`);
+if (schema.code !== 0) fail(`Couldn't create the tables. Wrangler said:\n${schema.out}${hint(schema.out)}`);
 ok("tables created (or already there)");
 
 // 4. weather
@@ -146,7 +157,7 @@ if (!flag("skip-deploy")) {
   if (build.status !== 0) fail("The build failed (see above).");
   ok("built");
   const dep = wrangler(["deploy"]);
-  if (dep.code !== 0) fail(`Deploy failed. Wrangler said:\n${dep.out}`);
+  if (dep.code !== 0) fail(`Deploy failed. Wrangler said:\n${dep.out}${hint(dep.out)}`);
   site = (dep.out.match(/https:\/\/[^\s]+\.workers\.dev/) || [])[0] || null;
   ok(site ? `live at ${site}` : "deployed (find the address in the Cloudflare dashboard)");
 }
@@ -161,14 +172,14 @@ if (!flag("skip-keys")) {
     if (res.code !== 0) fail(`Couldn't save the ${label} key. Wrangler said:\n${res.out}`);
     return key;
   };
-  const read = make("read", "ipad");
+  const read = make("read", "display");
   const control = make("control", "remote");
   const base = site || "https://<your site>";
-  const ipad = `${base}/desk/#key=${read}`;
+  const display = `${base}/desk/#key=${read}`;
   const remote = `${base}/desk/remote#key=${control}`;
-  writeFileSync(LINKS, `Marco links. Keep these private: anyone with a link can see (iPad) or change (remote) your desk.\n\niPad:   ${ipad}\nRemote: ${remote}\n`);
+  writeFileSync(LINKS, `Marco links. Keep these private: anyone with a link can see (display) or change (remote) your desk.\n\nDisplay: ${display}\nRemote:  ${remote}\n`);
   ok(`two keys made (only their hashes are stored); links saved to ${LINKS}`);
-  console.log(`\n   ${bold("On the iPad")}, open in Safari:\n   ${ipad}`);
+  console.log(`\n   ${bold("On the display")} (old tablet, laptop or phone), open in its browser:\n   ${display}`);
   console.log(`\n   ${bold("On your computer or phone")}, open the remote:\n   ${remote}`);
 }
 

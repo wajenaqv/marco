@@ -1,7 +1,7 @@
 # Devices
 
 Marco is a web page, so any device with a browser can show it. Open the
-display link (from `bun run setup`, or see [Setup by hand](setup.md#5-make-the-keys))
+display link (from `bun run setup`, or see [Setup](setup.md#8-make-the-keys))
 in the device's browser and leave it there.
 
 What changes from device to device is how you keep the screen on and the

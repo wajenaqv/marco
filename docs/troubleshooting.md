@@ -85,10 +85,8 @@ See [Spotify](spotify.md#if-somethings-off).
 
 ## Setup and deploys
 
-**`bun run setup` stops at the Cloudflare login.**
-Run `bunx wrangler login` on its own, finish the sign-in in your browser,
-then run setup again. It picks up where it left off: an existing database
-is reused.
+Cloudflare sign-in, database, deploy and key problems are in
+[Setup: if something goes wrong](setup.md#if-something-goes-wrong).
 
 **The display didn't pick up my changes.**
 It checks for a new version every few minutes and reloads once it's idle
