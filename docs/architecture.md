@@ -56,9 +56,14 @@ the lists of wallpapers, clocks and screens.
 
 ## The remote
 
-`remote.js` draws the cards, saves setting changes as small patches, uploads
-photos (converting HEIC and resizing in the browser first), and edits dates,
-Wi-Fi and the Jam link. It holds no copy of the key after the page closes.
+The remote is for modern browsers only (the display keeps the Safari 12 limits),
+so it has its own look in `remote.css` and is split by tab: `remote-core.js`
+(the key, settings and saving them as small patches), `remote.js` (header, tabs
+and the Now tab), `remote-look.js` (every setting, with live clock-style previews
+and wallpaper thumbnails drawn by each wallpaper page's `?still` mode),
+`remote-photos.js` (uploads, converting HEIC and resizing in the browser first,
+and the crop editor) and `remote-lists.js` (dates, Wi-Fi and the Jam link, with
+QR previews). It holds no copy of the key after the page closes.
 
 ## The API
 
