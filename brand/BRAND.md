@@ -6,6 +6,8 @@ Marco means "frame". The idea: any old screen becomes **a window set in the Amal
 
 This guide is for anyone building Marco's screens: the display, the remote, the site. The assets and tokens in this folder are the source of truth.
 
+The full Amalfi look (grain, glass, pastel tints, the glowing page background) is for the README, the illustration and the site. **The remote is the calm version of the brand:** it keeps the colours' names, the type and the rules about orange and readable text, and drops the texture. See [The remote](#the-remote).
+
 ## Logo
 
 | File | Use |
@@ -39,7 +41,9 @@ Give the logo room: at least the width of one shutter on every side. Don't recol
 
 Tokens: `tokens.css` (CSS variables) and `tokens.json`.
 
-### Colour rules (from Wajih's feedback, firm)
+### Colour rules (firm)
+
+Rules 1 and 2 hold everywhere. Rules 3 and 4 are for the site and illustrated pages; the remote's own versions are under [The remote](#the-remote).
 
 1. **No orange on controls.** Buttons, chips, toggles, tabs, sliders and focus states are blue and glass. Aperol, Pesca and Terracotta live only in the background gradient (and the logo). Solid orange buttons were tried and rejected.
 2. **Dark, readable text on light surfaces.** Indaco for main text, Muted for secondary. Never pale or white text on a light card; check every label, hint, note and placeholder.
@@ -96,7 +100,27 @@ scrollbar-width: thin;
 ## Which screen gets what
 
 - **The display** (an old tablet on the wall, possibly as old as iOS 12 Safari): text over the wallpaper or a photo stays Crema with a soft shadow. Keep its CSS plain: no flex `gap`, no `:is()`, no `color-mix()`, no `backdrop-filter` reliance.
-- **The remote** (usually a modern phone, tablet or computer): can be rich. Modern CSS, blur, grain, layered gradients and motion are all fine.
+- **The remote** (usually a modern phone, tablet or computer): modern CSS is fine, but it follows [the calm version](#the-remote) below, not the full texture.
+
+## The remote
+
+The remote is a tool you use every day, so it's quiet: flat surfaces, one blue, and the brand carried by the type and the window shape rather than by texture. A heavier grain-and-glass version was tried and felt gaudy in use. Its styles are all in `src/desk/remote.css`.
+
+- **No grain, glass or blur.** Plain surfaces with a thin line around them, and a soft sky-to-sand wash only at the top of the page.
+- **One blue.** `#2F66A8` light, `#5287C8` dark, for chosen pills, links, switches and the main button (solid blue with white text). A chosen pill is a pale blue fill with a thin blue edge, not a solid block.
+- **Type:** Playfair Display for page and card titles and the big temperature; JetBrains Mono for labels, buttons and numbers; the system sans only for sentences (hints, notes, empty states), where mono gets tiring to read.
+- **The Now tab is a window:** four panes in a painted frame, with the frame showing between them as the cross bar. Square-ish panes (5px corners) inside a rounder frame (16px). No arch on top.
+- **Light and dark.** Dark is near-black (`#0C0D10` page, `#15161B` surfaces), not navy, with the deeper blue. The page follows the system until the header button picks one. QR previews stay dark on white in both.
+
+| | Light | Dark |
+| --- | --- | --- |
+| Page | `#F7F3EA` | `#0C0D10` |
+| Surface | `#FFFFFF` | `#15161B` |
+| Window frame | `#E7DFCE` | `#24262D` |
+| Text | Indaco `#1F2358` | `#ECECF1` |
+| Secondary text | Muted `#4B5480` | `#9B9EAB` |
+| Accent | `#2F66A8` | `#5287C8` |
+| Warning text | `#9A3B1B` | `#E89B78` |
 
 ## Illustration
 

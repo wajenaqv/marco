@@ -36,8 +36,13 @@ first-generation iPad Air stuck on iOS 12, and it runs there every day.
 | **Timer** | Swipe up and pick a time. A chime rings at the end |
 | **Wi-Fi for guests** | Swipe down for a QR code guests scan to join your Wi-Fi, plus a code to join a Spotify Jam |
 | **Night screen** | Goes dark at night and lights up for a minute when touched |
-| **Remote** | A second page that changes everything: wallpaper, clock, screens, dates, photos, Wi-Fi, music, timer |
+| **Remote** | A second page, on your phone or computer, that changes everything: wallpaper, clock, screens, dates, photos, Wi-Fi, music, timer and the weather's city. Light and dark |
 | **Fit to frame** | Keeps the clock and photos inside a picture frame's mat |
+
+![The remote's Now tab](docs/images/remote-now.png)
+
+*The remote, on a computer. On a phone the panes stack and the tabs move to
+the bottom. [All about the remote](docs/remote.md)*
 
 Your dates, photos and Wi-Fi details live in your own database, and only
 someone with one of your two secret links can see or change them.
@@ -105,6 +110,7 @@ and common errors.
 - [Setup, step by step](docs/setup.md): from a new Cloudflare account to your own domain, free plan limits and common errors
 - [Devices](docs/devices.md): iPads, Android tablets and phones, laptops, and the frame build
 - [The original build](docs/devices.md#the-original-build): the exact IKEA frame, parts and settings the first Marco uses
+- [The remote](docs/remote.md): every tab, card and button on the remote
 - [Features](docs/features.md): every screen, gesture and setting
 - [Spotify](docs/spotify.md): song, album art and controls
 - [Wallpapers](docs/wallpapers.md): the ten included, and adding your own

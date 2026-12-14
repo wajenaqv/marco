@@ -104,7 +104,10 @@ page in the demo (`/desk/?demo`) for obvious breakage.
 | `src/desk/boot.js` | Entry: host page on touch devices, desk directly elsewhere (`?solo` skips the host) |
 | `src/desk/host.js`, `awake.js`, `chime.js` | Keep-awake video and timer chime, in the host page |
 | `src/desk/desk.js` | The display: screens, swipes, clock, dates, photos, music, timer, Wi-Fi, night screen |
-| `src/desk/remote.js` | The remote |
+| `src/desk/remote.js` | The remote: header, tabs and the Now tab (the four-pane window) |
+| `src/desk/remote-core.js` | The remote's key, settings, saving as patches, icons |
+| `src/desk/remote-look.js`, `remote-photos.js`, `remote-lists.js`, `remote-place.js` | The Look, Photos, Dates and Share tabs, and the weather location card |
+| `src/desk/remote.css` | The remote's look, light and dark (modern CSS is fine here) |
 | `src/desk/shared.js` | Settings, their defaults and checks, and the settings UI both pages draw |
 | `src/desk/clock.js`, `wifi.js` | Clock drawing, Wi-Fi QR codes |
 | `src/desk/afterglow/` | Wallpapers and clock styles from AfterGlow |
@@ -115,3 +118,5 @@ page in the demo (`/desk/?demo`) for obvious breakage.
 | `wrangler.jsonc` | Worker name, D1 binding, weather location vars |
 
 The API, tables and page structure are described in `docs/architecture.md`.
+What each part of the remote does, for users, is in `docs/remote.md`: update
+it when you change the remote.

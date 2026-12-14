@@ -270,7 +270,8 @@ bun run deploy
 Displays check for a new version every few minutes and reload themselves
 when nothing is going on (no timer running, no settings open).
 
-If a new version adds tables, run step 5's `d1 execute` line again. Every
+If a new version adds tables (the weather location added `desk_place`), run
+step 5's `d1 execute` line again, before or after deploying. Every
 table is `CREATE TABLE IF NOT EXISTS`, so it's safe to run any time.
 
 To roll back a bad deploy: dashboard → your Worker → **Deployments**, and
@@ -298,7 +299,8 @@ Both ask before deleting. The database can't be brought back after that.
 | The pages load but say "this key doesn't work any more" | The key's line wasn't run, or was run without `--remote`. Run it again with `--remote`. |
 | An error like "no such table" | The tables weren't made on Cloudflare. Run step 5's `d1 execute … --remote` line. |
 | The address shows an error right after the first deploy | Wait a minute or two and reload. |
-| No weather | `WEATHER_LAT` and `WEATHER_LON` aren't set. Do step 6 and deploy again. |
+| No weather | Set the place on the remote (Look, Weather location), or do step 6 and deploy again. |
+| The remote's Weather location card says to run the setup again | Your database is missing the `desk_place` table, added in a later version. Run step 5's `d1 execute … --remote` line (or `bun run setup` from the folder you first set up from). |
 
 For problems with the display itself, see [Troubleshooting](troubleshooting.md).
 

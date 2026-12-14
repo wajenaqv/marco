@@ -5,6 +5,8 @@ you), on your phone or computer. The display picks changes up within a few
 seconds. On the display itself, press and hold anywhere to open its own
 settings.
 
+For a tour of the remote itself, tab by tab, see [The remote](remote.md).
+
 ## Screens
 
 The display has a row of screens you swipe between, left and right:
