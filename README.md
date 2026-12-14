@@ -1,12 +1,10 @@
 <div align="center">
 
-<!-- Hero image goes here: a photo of Marco running in a frame on a desk.
-     Save it as docs/images/hero.jpg and replace this comment with:
-     <img src="docs/images/hero.jpg" alt="Marco on an old iPad in a frame" width="720"> -->
+<img src="brand/banner.jpg" alt="Marco: an arched window looking out over the coast at golden hour" width="100%">
 
 # Marco
 
-**Give any old screen a new job.**
+***Turn any old screen into a window.***
 
 Marco turns an old tablet, laptop or phone into a calm desk display: a live
 wallpaper with a clock, the weather, what's playing, the birthdays coming up,
