@@ -10,6 +10,7 @@ Everything you change is saved on your server, and the display picks it up
 within about 5 seconds. The remote runs on any current browser; it's the
 display that has to work on old devices, not the remote.
 
+- [How to use it](#how-to-use-it)
 - [The header](#the-header)
 - [Now](#now)
 - [Look](#look)
@@ -17,6 +18,36 @@ display that has to work on old devices, not the remote.
 - [Dates](#dates)
 - [Share](#share)
 - [Light and dark](#light-and-dark)
+
+## How to use it
+
+The things you'll do most, start to finish. Every change reaches the display
+within about 5 seconds.
+
+**The first time**
+1. Open the remote link from setup on your phone, and bookmark it (on an
+   iPhone: Share, then Add to Home Screen, and it opens like an app).
+2. **Dates:** add the birthdays and anniversaries you care about. They count
+   down on the display's Up next screen and on the remote's Now tab.
+3. **Photos:** choose a few. They're resized on your phone first, so even big
+   iPhone photos upload quickly.
+4. **Share:** save your guest Wi-Fi, so guests can scan it from the display.
+5. **Look:** pick a wallpaper and a clock, and set the night screen's hours.
+
+**Every day**
+
+| To | Do this |
+| --- | --- |
+| Put a photo up now | Now → Show a screen → **photos** |
+| Show guests the Wi-Fi | Now → Show a screen → **wifi** (or Share → **show on display**) |
+| Start a timer | Now → Timer → pick the minutes. **+1 min** adds a minute while it runs |
+| Pause or skip the music | Now → Now playing |
+| Change the wallpaper | Now → Quick changes, or Look → Wallpaper for all of them |
+| Make the display darker at night | Now → Quick changes → **night screen**, and Look → Light & night for the hours |
+| Fix a photo that's cut badly | Photos → **crop** on that photo |
+| Let guests add songs | Start a Jam in Spotify, copy its link, then Share → Jam → paste → **show the jam** |
+| Move the weather to another city | Now → Outside → **change place** |
+| Unstick the display | Now → **reload display** |
 
 ## The header
 
@@ -34,9 +65,17 @@ the dot alone until something needs your attention.
 
 ## Now
 
+![Now in dark mode, at night](images/remote-now-dark.png)
+
 At the top, a painted view of the Amalfi coast with a greeting. It follows
 your phone's time of day, from dawn through the Aperol hour to night, and
 the weather at the display, with clouds and rain.
+
+| Dawn | Midday | The Aperol hour |
+| --- | --- | --- |
+| ![The view at dawn](images/view-dawn.png) | ![The view at midday](images/view-day.png) | ![The view at the Aperol hour](images/view-aperol.png) |
+| **Night** | **Rain** | **On a phone** |
+| ![The view at night](images/view-night.png) | ![The view in the rain](images/view-rain.png) | ![Now on a phone](images/remote-now-phone.png) |
 
 Below it, what you reach for day to day, set out as a window of four panes:
 
@@ -66,7 +105,7 @@ Under the window:
 
 Every display setting, one card per topic.
 
-![The Look tab in dark mode](images/remote-look-dark.png)
+![The Look tab](images/remote-look.png)
 
 **Clock**
 - **Style**: off, plain, block, extruded, flip-dot or words. The previews
@@ -117,6 +156,8 @@ draws a guide line while you change them. See
 
 ### Weather location
 
+<img src="images/remote-place.png" alt="The Weather location card, searching for Lisbon" width="360">
+
 Where the display's weather is for. Until you set one, it's the city you
 gave setup.
 
@@ -131,7 +172,7 @@ see [Updating later](setup.md#updating-later).
 
 ## Photos
 
-![The Photos tab on a phone](images/remote-photos.png)
+<img src="images/remote-photos.png" alt="The Photos tab on a phone" width="320">
 
 - **Add photos**: drop them on the box, or **choose photos**. They're
   converted (iPhone HEIC photos too) and resized in your browser before
@@ -142,7 +183,11 @@ see [Updating later](setup.md#updating-later).
 - **Crop** opens an editor: drag to move, pinch, scroll or use the slider to
   zoom, then save. **Remove** asks "sure?" before it deletes.
 
+![The crop editor](images/remote-crop.png)
+
 ## Dates
+
+![The Dates tab](images/remote-dates.png)
 
 - **Add a date**: a name, a kind (birthday, anniversary or other), and
   whether it repeats **every year** or happens **once**. A one-off can have
@@ -154,6 +199,8 @@ see [Updating later](setup.md#updating-later).
 
 QR codes guests scan from the display's Wi-Fi screen.
 
+![The Share tab, with a Wi-Fi network typed in](images/remote-share.png)
+
 - **Wi-Fi**: the network name, whether it has a password, and the password.
   The preview beside it is drawn from what you type. The saved password is
   never sent back to the remote: leave the field empty to keep it, or type a
@@ -164,6 +211,8 @@ QR codes guests scan from the display's Wi-Fi screen.
 - **Show on display** jumps the display to its Wi-Fi screen.
 
 ## Light and dark
+
+![The Look tab in dark mode](images/remote-look-dark.png)
 
 The button at the right of the header switches between light and dark. Until
 you press it, the remote follows your phone's or computer's setting; after
