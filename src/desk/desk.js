@@ -31,6 +31,7 @@
 //     changed on the iPad itself stays until the remote changes something.
 
 import "./desk.css";
+import "./marco.css";
 import { DIM_ALPHA, BG_ALPHA, FRAME_SHOW, VIEWS, changedFrom, clean, defaults, clockText, drawSettings, drawTimer, el, timerDone, timerLeft } from "./shared.js";
 import { QUIET, drawWifi, wifiMatrix, wifiText } from "./wifi.js";
 import { drawClock, refreshOf } from "./clock.js";
@@ -701,7 +702,7 @@ function asciiInto(cv, url, size, grid, ok, bad) {
       cv.width = cv.height = Math.round(size * dpr);
       const ctx = cv.getContext("2d");
       const cell = cv.width / grid;
-      ctx.fillStyle = "#06161d";
+      ctx.fillStyle = "#1f2358"; // Marco's indigo
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.font = "700 " + Math.round(cell * 1.05) + "px 'JetBrains Mono', Menlo, monospace";
       ctx.textAlign = "center";

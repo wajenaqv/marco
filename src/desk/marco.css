@@ -1,0 +1,265 @@
+/* Marco's look: Spritz colours (brand/tokens.css) and Mezzogiorno type
+   (Playfair Display for headings and the clock, Source Serif 4 for the rest).
+   Loaded after desk.css, so it only restyles: no layout or behaviour lives
+   here. Text over the wallpaper or a photo stays cream with a soft shadow;
+   panels, cards and the remote are light "paper" with indigo text.
+   Plain CSS for Safari 12: no gap on flex, no :is(), no color-mix(). */
+
+:root {
+  --cielo: #cfe6f5;
+  --mare: #7fb0dc;
+  --aperol: #f46a2d;
+  --aperol-ink: #b8461a; /* Aperol dark enough for small text on cream */
+  --pesca: #ffd2a6;
+  --crema: #fff7ee;
+  --indaco: #1f2358;
+  --muted: #4b5480;
+  --line: rgba(31, 35, 88, 0.14);
+  --chip: #f3ebe0;
+  --display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --text: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --mono: "JetBrains Mono", Menlo, monospace;
+}
+
+/* ---- type ---- */
+body.desk,
+body.desk-remote,
+.desk-pop { font-family: var(--text); }
+/* the grid clocks and the ascii cover are drawn in character cells, so they
+   keep their monospace font */
+.desk-grid { font-family: var(--mono); }
+.desk-time,
+.desk-timer,
+.desk-timer-big,
+.desk-remote .desk-timer-big {
+  font-family: var(--display);
+  -webkit-font-feature-settings: "lnum" 1, "tnum" 1;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.desk-time.is-grid { font-family: var(--mono); }
+.desk-time { letter-spacing: -0.01em; }
+.desk-ampm { font-family: var(--text); font-style: italic; }
+.desk-day,
+.desk-np-label { font-style: italic; }
+.desk-np-label { text-transform: none; letter-spacing: 0; }
+.desk-music-title,
+.desk-pop-title,
+.desk-np-title { font-family: var(--display); }
+
+/* ---- over the wallpaper ---- */
+.desk-time,
+.desk-day,
+.desk-weather,
+.desk-soon,
+.desk-photos-empty { color: var(--crema); }
+.desk-grid .desk-faint { color: var(--pesca); }
+.desk-weather b { color: var(--indaco); background: var(--pesca); }
+.desk-soon-row.is-today { color: var(--pesca); }
+.desk-timer { color: var(--crema); }
+.desk-art-ascii { background: var(--indaco); }
+.desk-net { background: var(--crema); color: var(--indaco); box-shadow: 0 0.6vmin 2vmin rgba(31, 35, 88, 0.3); }
+.desk-dots i { background: rgba(255, 247, 238, 0.4); }
+.desk-dots i.on { background: var(--crema); }
+
+/* ---- panels on the display: up next, music, timer, wifi ---- */
+.desk-panel {
+  background: rgba(255, 247, 238, 0.95);
+  color: var(--indaco);
+}
+.desk-head { font-family: var(--display); }
+.desk-prompt,
+.desk-cmd,
+#settings .desk-head { color: var(--indaco); }
+.desk-prompt { font-weight: 700; }
+.desk-today { color: var(--muted); font-family: var(--text); font-style: italic; font-weight: 400; }
+.desk-row { color: var(--indaco); border-bottom-color: var(--line); }
+.desk-when,
+.desk-date,
+.desk-empty,
+.desk-status { color: var(--muted); }
+.is-soon .desk-when { color: var(--aperol-ink); }
+.is-today { color: var(--indaco); }
+.is-today .desk-title { color: var(--aperol-ink); text-shadow: none; }
+.desk-timer-big { color: var(--indaco); }
+.desk-timer-big.is-done { color: var(--aperol-ink); }
+
+.desk-music { color: var(--indaco); }
+.desk-music-art { box-shadow: 0 1vmin 4vmin rgba(31, 35, 88, 0.25); }
+.desk-music-art.is-wait { background: rgba(31, 35, 88, 0.06); }
+.desk-music-bar { background: rgba(31, 35, 88, 0.14); }
+.desk-music-bar i { background: var(--aperol); }
+.desk-np-note { color: var(--aperol-ink); }
+
+/* play, pause and skip: on the music screen and the card that fades in */
+.desk-np-ctl button { background: rgba(31, 35, 88, 0.07); }
+.desk-np-ctl button[data-act="toggle"] { background: var(--aperol); }
+.desk-np-ctl svg { fill: var(--indaco); }
+.desk-np-ctl button:active { background: var(--pesca); }
+.desk-pop {
+  background: rgba(255, 247, 238, 0.96);
+  border: 1px solid var(--line);
+  color: var(--indaco);
+  box-shadow: 0 1.6vmin 5vmin rgba(31, 35, 88, 0.3);
+}
+.desk-pop .desk-np-label,
+.desk-pop-artist { color: var(--muted); }
+
+.desk-wifi-caption,
+.desk-wifi-empty { color: var(--muted); }
+.desk-wifi-caption b { color: var(--indaco); }
+.desk-qr { box-shadow: 0 1vmin 4vmin rgba(31, 35, 88, 0.18); }
+
+/* ---- cards, settings and controls (the display's settings and the remote) ---- */
+.desk-settings {
+  background: rgba(31, 35, 88, 0.28);
+  color: var(--indaco);
+}
+.desk-card,
+.desk-glass {
+  background: rgba(255, 247, 238, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1.6vmin 5vmin rgba(31, 35, 88, 0.22);
+  color: var(--indaco);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .desk-card,
+  .desk-glass { background: rgba(255, 247, 238, 0.97); }
+}
+.desk-card-title,
+.desk-remote .desk-card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--indaco);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.desk-card-title { font-size: 2.6vmin; }
+.desk-remote .desk-card-title { font-size: 19px; }
+.desk-set-label,
+.desk-remote h2.desk-set-label,
+.desk-field,
+.desk-photo-note { color: var(--muted); }
+.set-pane-title,
+.set-value { color: var(--indaco); font-family: var(--display); }
+.set-label,
+.set-screen-name { color: var(--indaco); }
+.set-note { color: var(--muted); font-style: italic; }
+.set-row,
+.set-screen { border-top-color: var(--line); }
+.set-rail { background: rgba(31, 35, 88, 0.05); border-color: var(--line); }
+.is-tall-page .set-rail { border-bottom-color: var(--line); }
+.set-tab { color: var(--muted); }
+.set-tab:active { background: rgba(31, 35, 88, 0.06); }
+.set-tab.is-on { color: var(--indaco); background: var(--aperol); font-weight: 600; }
+.set-screens { background: rgba(31, 35, 88, 0.04); border-color: var(--line); }
+.set-screen-at { color: var(--indaco); background: var(--pesca); }
+.set-screen.is-off .set-screen-at { color: var(--muted); background: transparent; }
+
+/* buttons and chips: paper with an indigo line; the chosen one is Aperol */
+.desk-choice {
+  color: var(--indaco);
+  background: #fffdfa;
+  border: 1px solid rgba(31, 35, 88, 0.22);
+  box-shadow: 0 1px 2px rgba(31, 35, 88, 0.08);
+}
+.desk-choice.is-on,
+.desk-seg .desk-choice.is-on,
+.desk-remote .desk-choice.is-on {
+  color: var(--indaco);
+  background: var(--aperol);
+  border-color: var(--aperol);
+  box-shadow: 0 2px 6px rgba(244, 106, 45, 0.35);
+  font-weight: 600;
+}
+.desk-seg {
+  background: var(--chip);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.desk-seg .desk-choice { color: var(--indaco); }
+.desk-seg .desk-choice:not(.is-on) { background: transparent; border-color: transparent; box-shadow: none; }
+.desk-choice:active,
+.desk-choice:not(.is-on):active { background: var(--pesca); }
+@media (hover: hover) {
+  .desk-choice:not(.is-on):hover { background: var(--crema); border-color: rgba(31, 35, 88, 0.45); }
+}
+.desk-choice.is-sent { background: var(--cielo); border-color: var(--mare); color: var(--indaco); }
+
+.set-switch {
+  background: rgba(31, 35, 88, 0.16);
+  border-color: rgba(31, 35, 88, 0.2);
+  box-shadow: inset 0 1px 2px rgba(31, 35, 88, 0.2);
+}
+.set-switch i { background: #ffffff; box-shadow: 0 1px 3px rgba(31, 35, 88, 0.35); }
+.set-switch.is-on { background: var(--indaco); border-color: var(--indaco); }
+.set-switch.is-on i { background: var(--aperol); }
+
+.desk-field input,
+.desk-remote .desk-field input {
+  color: var(--indaco);
+  background: #ffffff;
+  border: 1px solid rgba(31, 35, 88, 0.22);
+  box-shadow: none;
+}
+.desk-field input:focus,
+.desk-remote .desk-field input:focus { border-color: var(--aperol); box-shadow: 0 0 0 3px rgba(244, 106, 45, 0.2); }
+.desk-field input[type="date"] { color-scheme: light; }
+.desk-field.desk-crop-zoom input { accent-color: var(--aperol); }
+
+.set-switch:focus-visible,
+.desk-choice:focus-visible,
+.remote-nav a:focus-visible { outline-color: var(--aperol); }
+
+/* ---- the remote ---- */
+body.desk-remote {
+  color: var(--indaco);
+  background-color: var(--crema);
+  background-image: -webkit-linear-gradient(top, var(--cielo), var(--crema) 520px);
+  background-image: linear-gradient(180deg, var(--cielo), var(--crema) 520px);
+  background-repeat: no-repeat;
+}
+.desk-remote .desk-head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.marco-brand {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  color: var(--indaco);
+}
+.marco-brand img { display: block; width: 26px; height: 32px; margin-right: 10px; }
+.marco-name { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
+.marco-sub { margin-left: 10px; font-style: italic; font-size: 16px; color: var(--muted); }
+.desk-remote .desk-today { margin-left: auto; font-size: 14px; }
+.remote-nav {
+  background: rgba(255, 247, 238, 0.85);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(31, 35, 88, 0.1);
+}
+.remote-nav a { color: var(--indaco); }
+.remote-nav a:hover { background: var(--pesca); color: var(--indaco); }
+.remote-h,
+.desk-remote h2.remote-h {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--indaco);
+}
+.desk-date { border-top-color: var(--line); }
+.desk-date.is-editing { background: rgba(244, 106, 45, 0.08); }
+.desk-date-text b { color: var(--indaco); }
+.desk-date-text span { color: var(--muted); }
+.desk-photo-meter { background: rgba(31, 35, 88, 0.12); }
+.desk-photo-meter i { background: var(--aperol); box-shadow: none; }
+.desk-photo-meter.is-full i { background: var(--aperol-ink); }
+.desk-pic-box { border-color: var(--line); box-shadow: 0 6px 18px rgba(31, 35, 88, 0.18); }
+.desk-crop { background: rgba(31, 35, 88, 0.45); }
+
+/* the panel names (Coming up, Timer, Wi-Fi, Settings) read as headings */
+.desk-prompt { font-size: 1.5em; line-height: 1.1; }

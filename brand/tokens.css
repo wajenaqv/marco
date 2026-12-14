@@ -1,0 +1,14 @@
+/* Marco brand tokens: Spritz colours, Mezzogiorno type.
+   Plain CSS variables, safe on Safari 12. */
+:root {
+  --marco-cielo: #cfe6f5;   /* sky: light backgrounds */
+  --marco-mare: #7fb0dc;    /* sea: links, quiet accents */
+  --marco-aperol: #f46a2d;  /* the one loud colour: buttons, active states */
+  --marco-pesca: #ffd2a6;   /* peach: highlights, selected chips */
+  --marco-crema: #fff7ee;   /* paper: text on dark, light cards */
+  --marco-indaco: #1f2358;  /* indigo: text on light, dark panels */
+  --marco-muted: #4b5480;   /* secondary text on light */
+
+  --marco-serif-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --marco-serif-text: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+}

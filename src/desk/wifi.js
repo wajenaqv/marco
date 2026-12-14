@@ -12,10 +12,10 @@
 
 import qrcode from "qrcode-generator";
 
-// shimmer's own two colours (afterglow palettes.js, SHIMMER.natural)
-const LIGHT = "#fff3d6"; // the glint, a touch lighter, for the patch
-const DARKS = ["#0a3a4d", "#0d4d66", "#08303f"]; // the water, three depths
-const FINDER = "#062530";
+// Marco's cream and indigo (brand/tokens.css)
+const LIGHT = "#fff7ee"; // Marco's cream, for the patch
+const DARKS = ["#1f2358", "#2a3070", "#181b47"]; // Marco's indigo, three depths
+const FINDER = "#1f2358";
 export const QUIET = 4; // modules of empty margin round the code
 
 /** \ ; , : and " get a backslash in front, as the Wi-Fi QR form needs */

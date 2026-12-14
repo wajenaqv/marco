@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-    <title>desk</title>
+    <title>Marco</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#000000" />
     <!-- Added to the iPad's home screen it opens full screen, with no Safari bars -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="desk" />
+    <meta name="apple-mobile-web-app-title" content="Marco" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet" />
   </head>
   <body class="desk">
     <!-- The iPad desk display (old iPad Air, iOS 12 / Safari 12).
@@ -88,7 +89,7 @@
     <section id="next" class="desk-panel desk-from-right" aria-label="up next">
       <div class="desk-inner">
         <div class="desk-head">
-          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">upcoming</span></span>
+          <span class="desk-prompt"><span class="desk-cmd">Coming up</span></span>
           <span class="desk-today" id="today"></span>
         </div>
         <ol class="desk-list" id="list"></ol>
@@ -123,7 +124,7 @@
     <section id="timer-screen" class="desk-panel desk-from-below" aria-label="timer">
       <div class="desk-inner">
         <div class="desk-head">
-          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">timer</span></span>
+          <span class="desk-prompt"><span class="desk-cmd">Timer</span></span>
         </div>
         <div id="timerbox"></div>
       </div>
@@ -132,7 +133,7 @@
     <section id="wifi-screen" class="desk-panel desk-from-above" aria-label="wifi">
       <div class="desk-inner desk-wifi-inner">
         <div class="desk-head">
-          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">wifi</span></span>
+          <span class="desk-prompt"><span class="desk-cmd">Wi-Fi</span></span>
         </div>
         <!-- QR codes that join the home Wi-Fi and, while one is on, a Spotify
              Jam. Their details come from /api/desk/wifi and /api/desk/jam with
@@ -159,7 +160,7 @@
     <section id="settings" class="desk-panel desk-settings" aria-label="settings">
       <div class="desk-inner">
         <div class="desk-head">
-          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">settings</span></span>
+          <span class="desk-prompt"><span class="desk-cmd">Settings</span></span>
           <!-- hides the iPad's top bar (time, battery): shown only where the browser can -->
           <span class="set-head-btns">
             <button type="button" class="desk-choice desk-full" id="full-btn" style="display: none">fullscreen</button>

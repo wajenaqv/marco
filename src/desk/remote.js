@@ -8,6 +8,7 @@
 // localStorage instead, where the preview's iPad page reads it.
 
 import "./desk.css";
+import "./marco.css";
 import { VIEWS, changedFrom, clean, drawSettings, drawTimer, timerDone, PHOTO_LIMIT, PHOTO_MAX, PHOTO_SIZE } from "./shared.js";
 
 const params = new URLSearchParams(location.search);
