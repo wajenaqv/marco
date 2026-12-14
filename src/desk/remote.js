@@ -9,6 +9,7 @@ import { VIEWS, PRESETS, timerAct, timerLeft, timerDone, clockText } from "./sha
 import { demo, key, state, now, say, setStatusView, onSettings, load, change, api, both, el, btn, icon, $ } from "./remote-core.js";
 import { buildLook, buildQuick, showLook } from "./remote-look.js";
 import { placeCard } from "./remote-place.js";
+import { drawView } from "./remote-view.js";
 import { loadPhotos } from "./remote-photos.js";
 import { loadDates, onDates, sortedDates, nextDay, daysTo, inText, kindIcon, loadWifi, loadJam } from "./remote-lists.js";
 
@@ -45,6 +46,8 @@ function loadWeather() {
       box.title = "weather at the display";
       box.hidden = false;
       drawOutside(w, m);
+      wxCode = w.code;
+      paintView();
     })
     .catch(() => {});
 }
@@ -118,11 +121,22 @@ function go(tab, quiet) {
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), (b) => b.addEventListener("click", () => go(b.getAttribute("data-go"))));
 
-// ---- now: greeting ----
+// ---- now: greeting, over the view ----
+let wxCode = 0;
+// in the demo, ?hour=18&wx=3 shows another time of day and weather
+const Q = new URLSearchParams(location.search);
+function paintView() {
+  const d = new Date();
+  const hour = demo && Q.has("hour") ? +Q.get("hour") : d.getHours() + d.getMinutes() / 60;
+  drawView($("view-art"), hour, demo && Q.has("wx") ? +Q.get("wx") : wxCode, narrow.matches);
+  return hour;
+}
+const narrow = matchMedia("(max-width: 720px)");
+narrow.addEventListener("change", paintView);
 function greet() {
-  const d = new Date(), h = d.getHours();
+  const d = new Date(), h = paintView();
   $("h-now").textContent = h < 5 ? "Buonanotte" : h < 12 ? "Buongiorno" : h < 17 ? "Buon pomeriggio" : h < 22 ? "Buonasera" : "Buonanotte";
-  $("now-sub").textContent = d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) + " · " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  $("now-sub").textContent = d.toLocaleDateString([], { weekday: narrow.matches ? "short" : "long", day: "numeric", month: narrow.matches ? "short" : "long" }) + " · " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 // ---- now: show a screen ----

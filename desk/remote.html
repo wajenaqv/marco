@@ -48,9 +48,13 @@
 
       <!-- now: what's on the display, music, the timer, what's coming up -->
       <section class="panel" data-panel="now" aria-labelledby="h-now">
-        <div class="panel-head">
-          <h1 id="h-now">Buongiorno</h1>
-          <p class="panel-sub" id="now-sub"></p>
+        <!-- the view: the Amalfi coast for the time of day and the weather -->
+        <div class="view" data-light="day">
+          <div class="view-art" id="view-art"></div>
+          <div class="view-text">
+            <h1 id="h-now">Buongiorno</h1>
+            <p class="view-sub" id="now-sub"></p>
+          </div>
         </div>
         <!-- The Now tab is a window: a painted frame and a cross
              bar making four panes, with the rest set out below it -->
