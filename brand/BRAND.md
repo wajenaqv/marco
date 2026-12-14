@@ -104,19 +104,20 @@ scrollbar-width: thin;
 
 ## The remote
 
-The remote is a tool you use every day, so it's quiet: flat surfaces, one blue, and the brand carried by the type and the window shape rather than by texture. A heavier grain-and-glass version was tried and felt gaudy in use. Its styles are all in `src/desk/remote.css`.
+The remote is a tool you use every day, so its controls are quiet: flat surfaces and one blue. The personality lives in one place, the painted view at the top of Now, plus the type and the window shape. A heavier grain-and-glass version was tried and felt gaudy in use. Its styles are all in `src/desk/remote.css`.
 
-- **No grain, glass or blur.** Plain surfaces with a thin line around them, and a soft sky-to-sand wash only at the top of the page.
+- **The view** (`src/desk/remote-view.js`): the Amalfi coast in one SVG, with the sea, a lilac headland, a cliff village of pastel houses with a majolica dome, and a boat with an Aperol stripe. It follows the time of day (dawn, midday, the Aperol hour, blue hour with lit windows, night with the moon) and the weather (clouds, rain). The Italian greeting sits in its sky. This is where Aperol and orange may appear on the remote.
+- **Grain only on the view.** Grain over the whole page, and in dark mode especially, was tried and looked dirty. No glass or blur either.
 - **One blue.** `#2F66A8` light, `#5287C8` dark, for chosen pills, links, switches and the main button (solid blue with white text). A chosen pill is a pale blue fill with a thin blue edge, not a solid block.
 - **Type:** Playfair Display for page and card titles and the big temperature; JetBrains Mono for labels, buttons and numbers; the system sans only for sentences (hints, notes, empty states), where mono gets tiring to read.
-- **The Now tab is a window:** four panes in a painted frame, with the frame showing between them as the cross bar. Square-ish panes (5px corners) inside a rounder frame (16px). No arch on top.
+- **The Now tab is a window:** four panes in a painted frame, with the frame showing between them as the cross bar. Square-ish panes (5px corners) inside a rounder frame (16px), sun-warmed plaster in light mode and deep indigo in dark. No arch on top and no ledge.
 - **Light and dark.** Dark is near-black (`#0C0D10` page, `#15161B` surfaces), not navy, with the deeper blue. The page follows the system until the header button picks one. QR previews stay dark on white in both.
 
 | | Light | Dark |
 | --- | --- | --- |
 | Page | `#F7F3EA` | `#0C0D10` |
 | Surface | `#FFFFFF` | `#15161B` |
-| Window frame | `#E7DFCE` | `#24262D` |
+| Window frame | `#E9D5BF` | `#23253A` |
 | Text | Indaco `#1F2358` | `#ECECF1` |
 | Secondary text | Muted `#4B5480` | `#9B9EAB` |
 | Accent | `#2F66A8` | `#5287C8` |

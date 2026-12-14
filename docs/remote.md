@@ -34,7 +34,11 @@ the dot alone until something needs your attention.
 
 ## Now
 
-What you reach for day to day, set out as a window of four panes:
+At the top, a painted view of the Amalfi coast with a greeting. It follows
+your phone's time of day, from dawn through the Aperol hour to night, and
+the weather at the display, with clouds and rain.
+
+Below it, what you reach for day to day, set out as a window of four panes:
 
 - **Show a screen.** Tap home, up next, photos, music, timer or Wi-Fi, and
   the display switches within about 5 seconds. The last one you sent stays
