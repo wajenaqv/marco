@@ -139,6 +139,9 @@ In `wrangler.jsonc`, under `vars`, set:
 - `WEATHER_TZ`: its time zone name, like `Europe/Lisbon`, or leave it as
   `auto`.
 
+You can change the place later on the remote (Look, Weather location) without
+deploying again; these values are used until you do.
+
 Weather comes from [Open-Meteo](https://open-meteo.com): free, no account,
 no key.
 

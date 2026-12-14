@@ -76,8 +76,8 @@ an old phone.
 ## Weather and Spotify
 
 **No weather.**
-The city's coordinates are missing. Run `bun run setup --city "Your City"`
-again, or set `WEATHER_LAT` and `WEATHER_LON` in `wrangler.jsonc` and
+The city's coordinates are missing. Set the place on the remote (Look,
+Weather location), run `bun run setup --city "Your City"` again, or set `WEATHER_LAT` and `WEATHER_LON` in `wrangler.jsonc` and
 `bun run deploy`.
 
 **No song, or the buttons don't work.**

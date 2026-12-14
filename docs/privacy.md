@@ -14,6 +14,7 @@ Everything lives in your Cloudflare D1 database (`desk`):
 | `desk_photos` | Your photos, resized, at most 100 |
 | `desk_wifi` | The Wi-Fi name and password for the guest QR code |
 | `desk_jam` | A Spotify Jam link, cleared after 6 hours |
+| `desk_place` | The weather location set on the remote: a town name and coordinates rounded to about 1 km |
 | `desk_keys` | **Hashes** of your keys, never the keys themselves |
 | `desk_seen` | When each kind of browser last checked in (its browser description, the key's role and a time), to tell whether a screen is still reaching the server |
 

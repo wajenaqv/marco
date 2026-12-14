@@ -62,8 +62,10 @@ so it has its own look in `remote.css` and is split by tab: `remote-core.js`
 and the Now tab), `remote-look.js` (every setting, with live clock-style previews
 and wallpaper thumbnails drawn by each wallpaper page's `?still` mode),
 `remote-photos.js` (uploads, converting HEIC and resizing in the browser first,
-and the crop editor) and `remote-lists.js` (dates, Wi-Fi and the Jam link, with
-QR previews). It holds no copy of the key after the page closes.
+and the crop editor), `remote-lists.js` (dates, Wi-Fi and the Jam link, with
+QR previews) and `remote-place.js` (the weather location: a city search on
+Open-Meteo, or the phone's own location). It has a light and a dark theme,
+following the system until you pick one with the button in its header. It holds no copy of the key after the page closes.
 
 ## The API
 
@@ -78,6 +80,7 @@ Every route except two needs a key, in the `x-desk-key` header or `?key=`.
 | `/api/desk/photo` | GET one; POST sets its crop; DELETE | GET: read or control; changes: control |
 | `/api/desk/wifi` | GET; POST; DELETE | GET: read or control; changes: control |
 | `/api/desk/jam` | GET; POST; DELETE | GET: read or control; changes: control |
+| `/api/desk/place` | GET; POST `{name, lat, lon, tz}`; DELETE | GET: read or control; changes: control |
 | `/api/desk/player` | POST play, pause, next, previous | read or control |
 | `/api/now-playing` (+`/art`) | GET | none |
 | `/api/weather` | GET | none |

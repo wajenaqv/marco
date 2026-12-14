@@ -364,6 +364,37 @@ loadDates();
 loadSpotify();
 loadWeather();
 addEventListener("marco-weather", loadWeather); // a new place was set
+
+// ---- light and dark ----
+// The page's head picks one before the first paint; this button switches and
+// remembers. With no choice saved, it follows the system.
+const THEME = "marco-remote-theme";
+const themeBtn = $("theme");
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const dark = t === "dark";
+  themeBtn.innerHTML = icon(dark ? "sun" : "moon");
+  themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  themeBtn.title = dark ? "light mode" : "dark mode";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#111327" : "#faf9f6";
+}
+setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+themeBtn.addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(t);
+  try {
+    localStorage.setItem(THEME, t);
+  } catch (e) {}
+});
+darkQuery.addEventListener("change", (e) => {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME);
+  } catch (err) {}
+  if (!saved) setTheme(e.matches ? "dark" : "light");
+});
 setInterval(load, 10 * 1000); // keeps up with changes made from another device
 setInterval(loadSpotify, 15 * 1000);
 setInterval(loadWeather, 15 * 60 * 1000);

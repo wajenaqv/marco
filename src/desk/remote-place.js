@@ -12,7 +12,7 @@ let nowEl, clearBtn, sayEl, results, input, here;
 
 const say = (text, kind) => {
   sayEl.textContent = text || "";
-  sayEl.style.color = kind === "error" ? "#9a3b1b" : "";
+  sayEl.classList.toggle("is-error", kind === "error");
 };
 const coords = (p) => Math.abs(p.lat).toFixed(2) + "°" + (p.lat < 0 ? "S" : "N") + " " + Math.abs(p.lon).toFixed(2) + "°" + (p.lon < 0 ? "W" : "E");
 
