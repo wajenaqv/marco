@@ -73,10 +73,10 @@ export function drawWifi(ctx, m, size, style) {
   let wash = null;
   if (style !== "dots") {
     wash = ctx.createLinearGradient(0, 0, size, size);
-    wash.addColorStop(0, "#08303f");
-    wash.addColorStop(0.45, "#0d4d66");
-    wash.addColorStop(0.7, "#0b3f55");
-    wash.addColorStop(1, "#1f2f3a");
+    wash.addColorStop(0, "#181b47"); // indigo, like the corners
+    wash.addColorStop(0.45, "#2a3070");
+    wash.addColorStop(0.7, "#232866");
+    wash.addColorStop(1, "#1f2358");
   }
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
