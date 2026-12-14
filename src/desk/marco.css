@@ -266,3 +266,12 @@ body.desk,
 .is-tall-page #timerbox .desk-timer-big { grid-row: auto; margin-bottom: 3vmin; }
 .is-tall-page #timerbox .desk-set-label,
 .is-tall-page #timerbox .desk-choices { grid-column: 1; }
+
+/* one shape for every button with words: the same rounded square. Only the
+   play, pause and skip buttons, which hold an icon alone, stay round */
+.set-chips .desk-choice,
+.set-sheet .set-chips .desk-choice,
+.set-head-btns .desk-choice,
+.set-step .desk-choice,
+.set-icon,
+.set-sheet .set-icon { border-radius: 1.4vmin; }
