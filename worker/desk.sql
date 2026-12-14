@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS desk_wifi (id INTEGER PRIMARY KEY CHECK (id = 1), ssi
 -- after 6 hours.
 CREATE TABLE IF NOT EXISTS desk_jam (id INTEGER PRIMARY KEY CHECK (id = 1), link TEXT NOT NULL, at INTEGER NOT NULL);
 
+-- desk_place: where the desk is, for the weather, set on the remote page (the
+-- vars in wrangler.jsonc are used until it is). One row; 2-decimal coordinates.
+CREATE TABLE IF NOT EXISTS desk_place (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, tz TEXT, updated TEXT);
+
 -- desk_seen: the last time each browser (by user agent) asked for settings,
 -- so you can tell whether the iPad is still reaching the server.
 CREATE TABLE IF NOT EXISTS desk_seen (ua TEXT PRIMARY KEY, role TEXT, at TEXT);

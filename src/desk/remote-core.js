@@ -189,6 +189,9 @@ const P = {
   landscape: '<rect x="3" y="6.5" width="18" height="11" rx="2"/>',
   portrait: '<rect x="6.5" y="3" width="11" height="18" rx="2"/>',
   auto: '<rect x="7" y="4.5" width="10" height="15" rx="2" opacity=".55"/><rect x="4.5" y="7" width="15" height="10" rx="2"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  locate: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
 };
 export function icon(name, cls) {
   return '<svg class="ico' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (P[name] || "") + "</svg>";

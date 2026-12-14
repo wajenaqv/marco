@@ -528,16 +528,64 @@ async function deskJam(request, env, url) {
   return priv({ jam: { link: row.link, at: row.at, until: row.at + JAM_FOR } }, 200);
 }
 
+// /api/desk/place: where the desk is, for the weather. GET with any key,
+// POST { name, lat, lon, tz } or DELETE with the control key. Coordinates are
+// kept to 2 decimals (about 1 km): enough for the weather, no closer.
+async function deskPlace(request, env, url) {
+  if (!env.DESK) return priv({ error: "not configured" }, 503);
+  const role = await deskRole(env, request, url);
+  if (!role) return priv({ error: "forbidden" }, 403);
+  if (request.method === "POST") {
+    if (role !== "control") return priv({ error: "forbidden" }, 403);
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return priv({ error: "bad place" }, 400);
+    }
+    const lat = Math.round(Number(body?.lat) * 100) / 100, lon = Math.round(Number(body?.lon) * 100) / 100;
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return priv({ error: "bad place" }, 400);
+    const name = (typeof body?.name === "string" ? body.name : "").trim().slice(0, 80) || "home";
+    const tz = typeof body?.tz === "string" && /^[A-Za-z0-9_+\-\/]{1,64}$/.test(body.tz) ? body.tz : "auto";
+    await env.DESK.prepare(
+      "INSERT INTO desk_place (id, name, lat, lon, tz, updated) VALUES (1, ?, ?, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET name = excluded.name, lat = excluded.lat, lon = excluded.lon, tz = excluded.tz, updated = excluded.updated"
+    )
+      .bind(name, lat, lon, tz)
+      .run();
+  } else if (request.method === "DELETE") {
+    if (role !== "control") return priv({ error: "forbidden" }, 403);
+    await env.DESK.prepare("DELETE FROM desk_place WHERE id = 1").run();
+  } else if (request.method !== "GET") return priv({ error: "not allowed" }, 405);
+  let row = null;
+  try {
+    row = await env.DESK.prepare("SELECT name, lat, lon, tz FROM desk_place WHERE id = 1").first();
+  } catch {
+    return priv({ error: "run the setup again to add the desk_place table" }, 503);
+  }
+  return priv({ place: row ? { name: row.name, lat: row.lat, lon: row.lon, tz: row.tz } : null }, 200);
+}
+
 // GET /api/weather -> { temp, humidity, code, aqi, dust, pm10, warn }
-// The weather at home (set WEATHER_LAT, WEATHER_LON and WEATHER_TZ in
-// wrangler.jsonc "vars") for the desk's clock, from
+// The weather at home (the place set on the remote, else WEATHER_LAT,
+// WEATHER_LON and WEATHER_TZ in wrangler.jsonc "vars") for the desk's clock, from
 // Open-Meteo (free, no key), asked at most every 15 minutes. warn is "dusty"
 // or "hazy" when the air is bad, else null. Nothing private in it.
 const WEATHER_SECONDS = 15 * 60;
-async function weather(env) {
-  const lat = Number(env.WEATHER_LAT), lon = Number(env.WEATHER_LON);
-  if (!isFinite(lat) || !isFinite(lon) || env.WEATHER_LAT === undefined || env.WEATHER_LON === undefined) throw new Error("weather: WEATHER_LAT and WEATHER_LON not set");
-  const q = `latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(env.WEATHER_TZ || "auto")}`;
+/** Where the weather is for: the place set on the remote, else the vars */
+async function weatherPlace(env) {
+  if (env.DESK) {
+    try {
+      const row = await env.DESK.prepare("SELECT lat, lon, tz FROM desk_place WHERE id = 1").first();
+      if (row) return { lat: row.lat, lon: row.lon, tz: row.tz || "auto" };
+    } catch {} // no desk_place table yet: setup adds it
+  }
+  if (env.WEATHER_LAT === undefined || env.WEATHER_LON === undefined) return null;
+  return { lat: Number(env.WEATHER_LAT), lon: Number(env.WEATHER_LON), tz: env.WEATHER_TZ || "auto" };
+}
+async function weather(place) {
+  const { lat, lon } = place;
+  if (!isFinite(lat) || !isFinite(lon)) throw new Error("weather: no place set");
+  const q = `latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(place.tz)}`;
   const [f, a] = await Promise.all([
     fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,weather_code,is_day`),
     fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,pm10,pm2_5,dust`),
@@ -605,15 +653,19 @@ export default {
     if (url.pathname === "/api/desk/photo") return deskPhoto(request, env, url);
     if (url.pathname === "/api/desk/wifi") return deskWifi(request, env, url);
     if (url.pathname === "/api/desk/jam") return deskJam(request, env, url);
+    if (url.pathname === "/api/desk/place") return deskPlace(request, env, url);
     if (url.pathname === "/api/desk/player") return deskPlayer(request, env, url, ctx);
     if (url.pathname === "/api/weather") {
+      const place = await weatherPlace(env);
+      if (!place) return json({ error: "weather unavailable" }, 502);
+      // cached per place (inside Cloudflare only), so a new place shows at once
       const cache = caches.default;
-      const key = new Request(`${url.origin}${url.pathname}`);
+      const key = new Request(`${url.origin}${url.pathname}?at=${place.lat},${place.lon}`);
       const hit = await cache.match(key);
       if (hit) return hit;
       let res;
       try {
-        res = json(await weather(env), 200, WEATHER_SECONDS);
+        res = json(await weather(place), 200, WEATHER_SECONDS);
       } catch {
         return json({ error: "weather unavailable" }, 502);
       }

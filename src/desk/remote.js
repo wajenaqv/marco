@@ -8,6 +8,7 @@ import "./remote.css";
 import { VIEWS, PRESETS, timerAct, timerLeft, timerDone, clockText } from "./shared.js";
 import { demo, key, state, now, say, setStatusView, onSettings, load, change, api, both, el, btn, icon, $ } from "./remote-core.js";
 import { buildLook, buildQuick, showLook } from "./remote-look.js";
+import { placeCard } from "./remote-place.js";
 import { loadPhotos } from "./remote-photos.js";
 import { loadDates, onDates, sortedDates, nextDay, daysTo, inText, kindIcon, loadWifi, loadJam } from "./remote-lists.js";
 
@@ -349,6 +350,7 @@ onDates(drawSoon);
 
 // ---- start ----
 buildLook($("look"));
+placeCard($("look"));
 buildQuick($("quick"));
 let first = "now";
 try {
@@ -361,6 +363,7 @@ load();
 loadDates();
 loadSpotify();
 loadWeather();
+addEventListener("marco-weather", loadWeather); // a new place was set
 setInterval(load, 10 * 1000); // keeps up with changes made from another device
 setInterval(loadSpotify, 15 * 1000);
 setInterval(loadWeather, 15 * 60 * 1000);
