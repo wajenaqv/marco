@@ -99,7 +99,7 @@ scrollbar-width: thin;
 
 ## Which screen gets what
 
-- **The display** (an old tablet on the wall, possibly as old as iOS 12 Safari): text over the wallpaper or a photo stays Crema with a soft shadow. Keep its CSS plain: no flex `gap`, no `:is()`, no `color-mix()`, no `backdrop-filter` reliance.
+- **The display** (an old tablet on the wall, possibly as old as iOS 12 Safari): text over the wallpaper or a photo stays Crema with a soft shadow. Its panels (up next, music, timer, Wi-Fi) and settings follow the remote: the same colours, type and one blue, the painted view across the top of up next, the timer and Wi-Fi, and dark panels after sunset. Its styles are in `src/desk/marco.css`. Keep its CSS plain: no flex `gap`, no `:is()`, no `color-mix()`, no `backdrop-filter` reliance.
 - **The remote** (usually a modern phone, tablet or computer): modern CSS is fine, but it follows [the calm version](#the-remote) below, not the full texture.
 
 ## The remote

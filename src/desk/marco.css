@@ -1,265 +1,344 @@
-/* Marco's look: Spritz colours (brand/tokens.css) and Mezzogiorno type
-   (Playfair Display for headings and the clock, Source Serif 4 for the rest).
-   Loaded after desk.css, so it only restyles: no layout or behaviour lives
-   here. Text over the wallpaper or a photo stays cream with a soft shadow;
-   panels, cards and the remote are light "paper" with indigo text.
-   Plain CSS for Safari 12: no gap on flex, no :is(), no color-mix(). */
+/* Marco's look on the display, matching the remote (src/desk/remote.css):
+   calm surfaces, indigo text and one blue for what's chosen and the main
+   action. No orange on controls: Aperol lives only in the painted view.
+   Playfair Display for titles and the clock, JetBrains Mono for everything
+   short (labels, numbers, buttons), the system sans only for sentences.
+   The panels (up next, timer, wifi) open with the painted Amalfi view
+   (src/desk/remote-view.js), and after sunset they go dark, like the
+   remote's dark mode, so the display doesn't glare at night (body.is-dusk,
+   set by desk.js).
+   Loaded after desk.css, so it restyles: layout lives there. Safari 12:
+   no gap on flex, no :is(), no color-mix(), no clamp(), no inset. */
 
 :root {
-  --cielo: #cfe6f5;
-  --mare: #7fb0dc;
-  --aperol: #f46a2d;
-  --aperol-ink: #b8461a; /* Aperol dark enough for small text on cream */
-  --pesca: #ffd2a6;
-  --crema: #fff7ee;
-  --indaco: #1f2358;
+  --bg: #f7f3ea;
+  --surface: #ffffff;
+  --subtle: #efe9dd;
+  --line: rgba(31, 35, 88, 0.1);
+  --line-strong: rgba(31, 35, 88, 0.18);
+  --ink: #1f2358;
   --muted: #4b5480;
-  --line: rgba(31, 35, 88, 0.14);
-  --chip: #f3ebe0;
+  --accent: #2f66a8;
+  --accent-soft: #eaf1f9;
+  --pill-line: rgba(47, 102, 168, 0.35);
+  --crema: #fff7ee;
+  --shadow: rgba(31, 35, 88, 0.12);
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
-  --text: "Source Serif 4", "Source Serif Pro", Georgia, serif;
   --mono: "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+/* after sunset: the remote's dark mode */
+body.is-dusk {
+  --bg: #0c0d10;
+  --surface: #15161b;
+  --subtle: #1e2026;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --ink: #ececf1;
+  --muted: #9b9eab;
+  --accent: #5287c8;
+  --accent-soft: rgba(82, 135, 200, 0.16);
+  --pill-line: rgba(82, 135, 200, 0.45);
+  --shadow: rgba(0, 0, 0, 0.45);
 }
 
 /* ---- type ---- */
 body.desk,
-body.desk-remote,
-.desk-pop { font-family: var(--text); }
-/* the grid clocks and the ascii cover are drawn in character cells, so they
-   keep their monospace font */
+.desk-pop { font-family: var(--mono); }
 .desk-grid { font-family: var(--mono); }
 .desk-time,
 .desk-timer,
-.desk-timer-big,
-.desk-remote .desk-timer-big {
+.desk-timer-big {
   font-family: var(--display);
   -webkit-font-feature-settings: "lnum" 1, "tnum" 1;
   font-feature-settings: "lnum" 1, "tnum" 1;
 }
 .desk-time.is-grid { font-family: var(--mono); }
 .desk-time { letter-spacing: -0.01em; }
-.desk-ampm { font-family: var(--text); font-style: italic; }
+.desk-ampm { font-family: var(--mono); font-style: normal; font-weight: 500; font-size: 0.32em; margin-left: 0.3em; }
 .desk-day,
-.desk-np-label { font-style: italic; }
-.desk-np-label { text-transform: none; letter-spacing: 0; }
+.desk-np-label { font-style: normal; }
+.desk-day { font-weight: 500; }
+.desk-np-label { text-transform: none; letter-spacing: 0; font-size: 1.8vmin; }
 .desk-music-title,
 .desk-pop-title,
-.desk-np-title { font-family: var(--display); }
+.desk-np-title { font-family: var(--display); font-weight: 700; }
+.desk-photos-empty,
+.desk-wifi-empty,
+.desk-empty,
+.set-note,
+.desk-np-note,
+.desk-full-note { font-family: var(--sans); }
 
-/* ---- over the wallpaper ---- */
+/* ---- over the wallpaper and photos: cream with a soft shadow ---- */
 .desk-time,
 .desk-day,
 .desk-weather,
 .desk-soon,
-.desk-photos-empty { color: var(--crema); }
-.desk-grid .desk-faint { color: var(--pesca); }
-.desk-weather b { color: var(--indaco); background: var(--pesca); }
-.desk-soon-row.is-today { color: var(--pesca); }
+.desk-np-text,
+.desk-photos-empty,
 .desk-timer { color: var(--crema); }
-.desk-art-ascii { background: var(--indaco); }
-.desk-net { background: var(--crema); color: var(--indaco); box-shadow: 0 0.6vmin 2vmin rgba(31, 35, 88, 0.3); }
+.desk-grid .desk-faint { color: #ffd2a6; }
+.desk-weather b { color: #1f2358; background: var(--crema); font-weight: 700; }
+.desk-soon-row.is-today { color: #ffffff; font-weight: 700; }
+.desk-art-ascii { background: #1f2358; }
+.desk-net { background: var(--surface); color: var(--ink); box-shadow: 0 0.6vmin 2vmin var(--shadow); font-family: var(--sans); }
 .desk-dots i { background: rgba(255, 247, 238, 0.4); }
 .desk-dots i.on { background: var(--crema); }
 
-/* ---- panels on the display: up next, music, timer, wifi ---- */
+/* ---- the panels: up next, music, timer, wifi ---- */
 .desk-panel {
-  background: rgba(255, 247, 238, 0.95);
-  color: var(--indaco);
+  background: var(--bg);
+  color: var(--ink);
 }
+.desk-inner { padding-top: calc(var(--vh, 1vh) * 4); padding-bottom: calc(var(--vh, 1vh) * 4); }
+
+/* the view across the top, the panel's name in its sky */
+.desk-view {
+  position: relative;
+  overflow: hidden;
+  -webkit-flex: none;
+  flex: none;
+  height: calc(var(--vh, 1vh) * 26);
+  margin-bottom: calc(var(--vh, 1vh) * 3.5);
+  padding: calc(var(--vh, 1vh) * 3.6) 3.6vmin;
+  box-sizing: border-box;
+  border-radius: 2vmin;
+  background: #a9d1f1;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  -webkit-justify-content: flex-start;
+  justify-content: flex-start;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+.desk-view-art,
+.desk-view-art svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* grain only on the painting, as on the remote */
+.desk-view:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 0 0.34 1.1 0 0 0 -0.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.5;
+}
+.desk-view.is-dusk:after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.93 1.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  opacity: 0.4;
+}
+.desk-view .desk-prompt,
+.desk-view .desk-today { position: relative; z-index: 1; }
+.desk-view .desk-prompt { font-size: 6vmin; line-height: 1.05; color: #1f2358; }
+.desk-view .desk-cmd { color: inherit; }
+.desk-view .desk-today { margin-top: 1.2vmin; font-size: 2.2vmin; color: #1f2358; opacity: 0.8; }
+.desk-view.is-dusk .desk-prompt,
+.desk-view.is-dusk .desk-today { color: var(--crema); text-shadow: 0 1px 1.6vmin rgba(13, 17, 48, 0.5); }
+
 .desk-head { font-family: var(--display); }
-.desk-prompt,
-.desk-cmd,
-#settings .desk-head { color: var(--indaco); }
-.desk-prompt { font-weight: 700; }
-.desk-today { color: var(--muted); font-family: var(--text); font-style: italic; font-weight: 400; }
-.desk-row { color: var(--indaco); border-bottom-color: var(--line); }
-.desk-when,
-.desk-date,
+.desk-prompt { font-weight: 700; color: var(--ink); }
+.desk-cmd { color: var(--ink); }
+.desk-today { color: var(--muted); font-family: var(--mono); font-weight: 500; }
+
+/* up next: the dates on one pane */
+.desk-list {
+  -webkit-flex: none;
+  flex: none;
+  padding: 0.4vmin 3vmin;
+  border-radius: 1.4vmin;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.desk-row { color: var(--ink); border-bottom-color: var(--line); font-size: 3vmin; padding-top: calc(var(--vh, 1vh) * 1.9); padding-bottom: calc(var(--vh, 1vh) * 1.9); }
+.desk-when { width: 7.4em; color: var(--muted); font-size: 0.8em; font-weight: 500; }
+.desk-title { font-family: var(--display); font-weight: 700; font-size: 1.12em; }
+.desk-date { color: var(--muted); font-size: 0.72em; }
 .desk-empty,
 .desk-status { color: var(--muted); }
-.is-soon .desk-when { color: var(--aperol-ink); }
-.is-today { color: var(--indaco); }
-.is-today .desk-title { color: var(--aperol-ink); text-shadow: none; }
-.desk-timer-big { color: var(--indaco); }
-.desk-timer-big.is-done { color: var(--aperol-ink); }
+.desk-status { font-size: 1.6vmin; }
+.is-soon .desk-when { color: var(--accent); font-weight: 700; }
+.is-today { color: var(--ink); }
+.desk-row.is-today { background: var(--accent-soft); margin: 0 -3vmin; padding-left: 3vmin; padding-right: 3vmin; }
+.is-today .desk-when,
+.is-today .desk-title { color: var(--accent); text-shadow: none; }
 
-.desk-music { color: var(--indaco); }
-.desk-music-art { box-shadow: 0 1vmin 4vmin rgba(31, 35, 88, 0.25); }
-.desk-music-art.is-wait { background: rgba(31, 35, 88, 0.06); }
-.desk-music-bar { background: rgba(31, 35, 88, 0.14); }
-.desk-music-bar i { background: var(--aperol); }
-.desk-np-note { color: var(--aperol-ink); }
+/* the timer */
+.desk-timer-big { color: var(--ink); font-size: 16vmin; }
+.desk-timer-big.is-done { color: var(--accent); }
+#timer-screen .desk-set-label { color: var(--muted); font-size: 1.9vmin; margin-bottom: 1.4vmin; }
+
+/* music */
+.desk-music { color: var(--ink); }
+.desk-music-art { box-shadow: 0 1vmin 4vmin var(--shadow); border-radius: 1.6vmin; }
+.desk-music-art.is-wait { background: var(--subtle); }
+.desk-music-artist,
+.desk-music-times { color: var(--muted); font-family: var(--mono); }
+.desk-music-bar { background: var(--subtle); }
+.desk-music-bar i { background: var(--accent); }
+.desk-np-note { color: var(--muted); }
 
 /* play, pause and skip: on the music screen and the card that fades in */
-.desk-np-ctl button { background: rgba(31, 35, 88, 0.07); }
-.desk-np-ctl button[data-act="toggle"] { background: var(--aperol); }
-.desk-np-ctl svg { fill: var(--indaco); }
-.desk-np-ctl button:active { background: var(--pesca); }
+.desk-np-ctl button { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.desk-np-ctl button[data-act="toggle"] { background: var(--accent); box-shadow: none; }
+.desk-np-ctl svg { fill: var(--ink); }
+.desk-np-ctl button[data-act="toggle"] svg { fill: #ffffff; }
+.desk-np-ctl button:active { background: var(--subtle); }
+.desk-np-ctl button[data-act="toggle"]:active { background: #24528a; }
 .desk-pop {
-  background: rgba(255, 247, 238, 0.96);
+  background: var(--surface);
   border: 1px solid var(--line);
-  color: var(--indaco);
-  box-shadow: 0 1.6vmin 5vmin rgba(31, 35, 88, 0.3);
+  color: var(--ink);
+  font-family: var(--mono);
+  box-shadow: 0 1.6vmin 5vmin rgba(0, 0, 0, 0.3);
 }
 .desk-pop .desk-np-label,
 .desk-pop-artist { color: var(--muted); }
 
-.desk-wifi-caption,
+/* wifi: the code on a white card, its name under it */
+.desk-qr { box-shadow: 0 0 0 1px var(--line), 0 1vmin 4vmin var(--shadow); }
+.desk-wifi-caption { color: var(--muted); font-family: var(--mono); font-size: calc(var(--vh, 1vh) * 2.2); }
+.desk-wifi-caption b { color: var(--ink); font-family: var(--display); font-size: calc(var(--vh, 1vh) * 3.6); margin-top: 0.4vmin; }
 .desk-wifi-empty { color: var(--muted); }
-.desk-wifi-caption b { color: var(--indaco); }
-.desk-qr { box-shadow: 0 1vmin 4vmin rgba(31, 35, 88, 0.18); }
 
-/* ---- cards, settings and controls (the display's settings and the remote) ---- */
-.desk-settings {
-  background: rgba(31, 35, 88, 0.28);
-  color: var(--indaco);
+/* ---- buttons ---- */
+.desk-choice {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 1.4vmin;
+  box-shadow: none;
 }
+.desk-choice:active,
+.desk-choice:not(.is-on):active { background: var(--subtle); }
+.desk-choice.is-on,
+.desk-seg .desk-choice.is-on {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--pill-line);
+  box-shadow: none;
+  font-weight: 700;
+}
+.desk-choice.is-sent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* the main action in a row ("done" in settings): solid blue */
+.desk-close,
+.desk-choice.desk-close.is-on { color: #ffffff; background: var(--accent); border-color: var(--accent); }
+/* segmented: pills on a quiet track */
+.desk-seg {
+  background: var(--subtle);
+  border: 0;
+  box-shadow: none;
+  border-radius: 1.8vmin;
+}
+.desk-seg .desk-choice { color: var(--muted); border-radius: 1.3vmin; }
+.desk-seg .desk-choice:not(.is-on) { background: transparent; border-color: transparent; }
+.desk-seg .desk-choice.is-on { border: 1px solid var(--pill-line); }
+@media (hover: hover) {
+  .desk-choice:not(.is-on):hover { background: var(--subtle); }
+}
+
+/* ---- settings: a white sheet over the dimmed page ---- */
+.desk-settings { background: rgba(12, 13, 16, 0.55); color: var(--ink); }
+#settings .desk-head { color: var(--crema); }
+#settings .desk-prompt,
+#settings .desk-cmd { color: var(--crema); }
+#settings .desk-choice,
+.set-sheet,
+.set-cards { font-family: var(--mono); }
 .desk-card,
 .desk-glass {
-  background: rgba(255, 247, 238, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 1.6vmin 5vmin rgba(31, 35, 88, 0.22);
-  color: var(--indaco);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1.6vmin 5vmin rgba(0, 0, 0, 0.3);
+  color: var(--ink);
 }
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .desk-card,
-  .desk-glass { background: rgba(255, 247, 238, 0.97); }
-}
-.desk-card-title,
-.desk-remote .desk-card-title {
+.desk-card-title {
   font-family: var(--display);
   font-weight: 700;
-  color: var(--indaco);
+  font-size: 2.6vmin;
+  color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
 }
-.desk-card-title { font-size: 2.6vmin; }
-.desk-remote .desk-card-title { font-size: 19px; }
 .desk-set-label,
-.desk-remote h2.desk-set-label,
-.desk-field,
-.desk-photo-note { color: var(--muted); }
-.set-pane-title,
-.set-value { color: var(--indaco); font-family: var(--display); }
+.desk-field { color: var(--muted); }
+#settings .desk-set-label { color: var(--muted); }
+.set-pane-title { color: var(--ink); font-family: var(--display); font-weight: 700; }
+.set-value { color: var(--ink); font-family: var(--mono); font-weight: 700; }
 .set-label,
-.set-screen-name { color: var(--indaco); }
-.set-note { color: var(--muted); font-style: italic; }
+.set-screen-name { color: var(--ink); font-weight: 500; }
+.set-note { color: var(--muted); }
 .set-row,
 .set-screen { border-top-color: var(--line); }
-.set-rail { background: rgba(31, 35, 88, 0.05); border-color: var(--line); }
+.set-rail { background: var(--bg); border-color: var(--line); }
 .is-tall-page .set-rail { border-bottom-color: var(--line); }
-.set-tab { color: var(--muted); }
-.set-tab:active { background: rgba(31, 35, 88, 0.06); }
-.set-tab.is-on { color: var(--indaco); background: var(--aperol); font-weight: 600; }
-.set-screens { background: rgba(31, 35, 88, 0.04); border-color: var(--line); }
-.set-screen-at { color: var(--indaco); background: var(--pesca); }
+.set-tab { color: var(--muted); font-weight: 500; }
+.set-tab:active { background: var(--subtle); }
+.set-tab.is-on { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--pill-line); font-weight: 700; }
+.set-screens { background: var(--bg); border-color: var(--line); }
+.set-screen-at { color: var(--accent); background: var(--accent-soft); }
+.set-screen.is-off .set-screen-name,
 .set-screen.is-off .set-screen-at { color: var(--muted); background: transparent; }
+.set-icon,
+.set-sheet .set-icon { color: var(--ink); }
 
-/* buttons and chips: paper with an indigo line; the chosen one is Aperol */
-.desk-choice {
-  color: var(--indaco);
-  background: #fffdfa;
-  border: 1px solid rgba(31, 35, 88, 0.22);
-  box-shadow: 0 1px 2px rgba(31, 35, 88, 0.08);
-}
-.desk-choice.is-on,
-.desk-seg .desk-choice.is-on,
-.desk-remote .desk-choice.is-on {
-  color: var(--indaco);
-  background: var(--aperol);
-  border-color: var(--aperol);
-  box-shadow: 0 2px 6px rgba(244, 106, 45, 0.35);
-  font-weight: 600;
-}
-.desk-seg {
-  background: var(--chip);
-  border: 1px solid var(--line);
-  box-shadow: none;
-}
-.desk-seg .desk-choice { color: var(--indaco); }
-.desk-seg .desk-choice:not(.is-on) { background: transparent; border-color: transparent; box-shadow: none; }
-.desk-choice:active,
-.desk-choice:not(.is-on):active { background: var(--pesca); }
-@media (hover: hover) {
-  .desk-choice:not(.is-on):hover { background: var(--crema); border-color: rgba(31, 35, 88, 0.45); }
-}
-.desk-choice.is-sent { background: var(--cielo); border-color: var(--mare); color: var(--indaco); }
-
-.set-switch {
-  background: rgba(31, 35, 88, 0.16);
-  border-color: rgba(31, 35, 88, 0.2);
-  box-shadow: inset 0 1px 2px rgba(31, 35, 88, 0.2);
-}
-.set-switch i { background: #ffffff; box-shadow: 0 1px 3px rgba(31, 35, 88, 0.35); }
-.set-switch.is-on { background: var(--indaco); border-color: var(--indaco); }
-.set-switch.is-on i { background: var(--aperol); }
-
-.desk-field input,
-.desk-remote .desk-field input {
-  color: var(--indaco);
-  background: #ffffff;
-  border: 1px solid rgba(31, 35, 88, 0.22);
-  box-shadow: none;
-}
-.desk-field input:focus,
-.desk-remote .desk-field input:focus { border-color: var(--aperol); box-shadow: 0 0 0 3px rgba(244, 106, 45, 0.2); }
-.desk-field input[type="date"] { color-scheme: light; }
-.desk-field.desk-crop-zoom input { accent-color: var(--aperol); }
+/* switches: blue when on, as on the remote */
+.set-switch { background: var(--line-strong); border-color: transparent; box-shadow: none; }
+.set-switch i { background: #ffffff; box-shadow: 0 0.3vmin 0.8vmin rgba(0, 0, 0, 0.25); }
+.set-switch.is-on { background: var(--accent); border-color: var(--accent); }
+.set-switch.is-on i { background: #ffffff; }
 
 .set-switch:focus-visible,
-.desk-choice:focus-visible,
-.remote-nav a:focus-visible { outline-color: var(--aperol); }
+.desk-choice:focus-visible { outline-color: var(--accent); }
 
-/* ---- the remote ---- */
-body.desk-remote {
-  color: var(--indaco);
-  background-color: var(--crema);
-  background-image: -webkit-linear-gradient(top, var(--cielo), var(--crema) 520px);
-  background-image: linear-gradient(180deg, var(--cielo), var(--crema) 520px);
-  background-repeat: no-repeat;
-}
-.desk-remote .desk-head {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-}
-.marco-brand {
-  display: -webkit-inline-flex;
-  display: inline-flex;
-  -webkit-align-items: center;
-  align-items: center;
-  color: var(--indaco);
-}
-.marco-brand img { display: block; width: 26px; height: 32px; margin-right: 10px; }
-.marco-name { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
-.marco-sub { margin-left: 10px; font-style: italic; font-size: 16px; color: var(--muted); }
-.desk-remote .desk-today { margin-left: auto; font-size: 14px; }
-.remote-nav {
-  background: rgba(255, 247, 238, 0.85);
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 14px rgba(31, 35, 88, 0.1);
-}
-.remote-nav a { color: var(--indaco); }
-.remote-nav a:hover { background: var(--pesca); color: var(--indaco); }
-.remote-h,
-.desk-remote h2.remote-h {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 24px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--indaco);
-}
-.desk-date { border-top-color: var(--line); }
-.desk-date.is-editing { background: rgba(244, 106, 45, 0.08); }
-.desk-date-text b { color: var(--indaco); }
-.desk-date-text span { color: var(--muted); }
-.desk-photo-meter { background: rgba(31, 35, 88, 0.12); }
-.desk-photo-meter i { background: var(--aperol); box-shadow: none; }
-.desk-photo-meter.is-full i { background: var(--aperol-ink); }
-.desk-pic-box { border-color: var(--line); box-shadow: 0 6px 18px rgba(31, 35, 88, 0.18); }
-.desk-crop { background: rgba(31, 35, 88, 0.45); }
-
-/* the panel names (Coming up, Timer, Wi-Fi, Settings) read as headings */
+/* the panel names on the panels without a view (settings) */
 .desk-prompt { font-size: 1.5em; line-height: 1.1; }
+
+/* the up next rows' dates aren't the old remote's date list (.desk-date there
+   had its own top line) */
+.desk-row .desk-date { display: block; padding: 0; border-top: 0; }
+
+/* the timer: the time on the left, the minutes as a tidy grid on the right
+   (stacked on a tall page). Grid with grid-gap is fine on Safari 12 */
+#timerbox {
+  -webkit-flex: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  grid-column-gap: 5vmin;
+  -webkit-align-content: center;
+  align-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+#timerbox .desk-timer-big { grid-row: 1 / span 3; margin: 0; font-size: 17vmin; }
+#timerbox .desk-set-label { grid-column: 2; margin: 0 0 1.4vmin; }
+#timerbox .desk-choices { grid-column: 2; margin: 0; }
+#timerbox .desk-choices:nth-child(3) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-gap: 1.4vmin;
+  margin-bottom: 1.4vmin;
+}
+#timerbox .desk-choice { margin: 0 1.4vmin 0 0; padding: 2vmin 0; font-size: 2.6vmin; min-width: 13vmin; }
+#timerbox .desk-choices:nth-child(3) .desk-choice { margin: 0; min-width: 0; }
+.is-tall-page #timerbox { grid-template-columns: 1fr; }
+.is-tall-page #timerbox .desk-timer-big { grid-row: auto; margin-bottom: 3vmin; }
+.is-tall-page #timerbox .desk-set-label,
+.is-tall-page #timerbox .desk-choices { grid-column: 1; }

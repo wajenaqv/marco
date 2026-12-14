@@ -38,6 +38,7 @@ import { drawClock, refreshOf } from "./clock.js";
 import { keepAwake } from "./awake.js";
 import { HOST } from "./host.js";
 import * as chime from "./chime.js";
+import { drawView, phaseAt } from "./remote-view.js";
 
 const params = new URLSearchParams(location.search);
 const hashKey = (location.hash.match(/key=([^&]+)/) || [])[1];
@@ -357,7 +358,26 @@ function moveClock(d) {
   if (corner.style.transform !== tr) corner.style.webkitTransform = corner.style.transform = tr;
 }
 
+// ---- the view at the top of up next, the timer and wifi ----
+// The Amalfi coast for the time of day and the weather, as on the remote.
+// After sunset the panels go dark too, so the display doesn't glare at night.
+// In the demo, ?hour=18 shows another time of day.
+const viewBoxes = document.querySelectorAll(".desk-view-art");
+function paintViews() {
+  const d = new Date();
+  const hour = demo && params.has("hour") ? +params.get("hour") : d.getHours() + d.getMinutes() / 60;
+  const dusk = phaseAt(hour) === "night" || phaseAt(hour) === "blue";
+  document.body.classList.toggle("is-dusk", dusk);
+  const code = weatherNow && typeof weatherNow.code === "number" ? weatherNow.code : 0;
+  // only the panel on screen is painted; the others catch up when they open
+  for (let i = 0; i < viewBoxes.length; i++) {
+    const panel = viewBoxes[i].parentNode.parentNode.parentNode;
+    if (panel.id === (screen === "next" ? "next" : screen + "-screen")) drawView(viewBoxes[i], hour, code, pageH > pageW);
+  }
+}
+
 function tick() {
+  if (new Date().getSeconds() === 0) paintViews();
   // a size change the resize events missed (see relayout)
   if (orient() && screen === "wifi") setTimeout(drawWifiScreen, 0);
   const d = new Date();
@@ -647,6 +667,7 @@ function loadWeather() {
     .then((res) => (res.ok ? res.json() : null))
     .then((d) => {
       weatherNow = demo ? d && d.weather : d;
+      paintViews();
       drawWeather();
     })
     .catch(() => {}); // offline: keep the last one
@@ -1193,9 +1214,9 @@ function drawWifiScreen() {
   if (jam && jam.until && now() > jam.until) jam = null;
   const two = !!(wifi && jam);
   const tall = pageH > pageW;
-  // the code fills most of the page, less when two share it
+  // the code fills what the view leaves, less when two share it
   const size = Math.floor(
-    two ? (tall ? Math.min(pageH * 0.3, pageW * 0.7) : Math.min(pageH * 0.55, pageW * 0.36)) : Math.min(pageH * 0.62, pageW * 0.78),
+    two ? (tall ? Math.min(pageH * 0.26, pageW * 0.6) : Math.min(pageH * 0.4, pageW * 0.3)) : Math.min(pageH * 0.44, pageW * 0.7),
   );
   const look = settings.qr; // shimmer tiles or dots, picked on the remote or in settings
   const sig = (wifi ? wifiText(wifi) : "") + "|" + (jam ? jam.link : "") + "|" + size + "|" + look + "|" + tall;
@@ -1306,6 +1327,7 @@ function show(name) {
     drawMusic();
     loadPlaying(true);
   }
+  paintViews();
   if (screen === "timer") timerBig = drawTimerScreen();
   if (screen === "wifi") {
     drawWifiScreen();

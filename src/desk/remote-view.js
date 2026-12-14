@@ -2,6 +2,8 @@
 // painted for the time of day (morning, midday, the aperol hour, blue hour,
 // night) and the weather (clouds, rain). One SVG, redrawn only when the
 // light or the weather changes, so it costs nothing while you scroll.
+// The display (desk.js) draws it too, at the top of its panels: keep this
+// file Safari 12 safe.
 
 const W = 1200, H = 260, SEA = 182; // viewBox and the horizon
 const MOON = 640;
@@ -154,7 +156,6 @@ function rain() {
   return out + "</g>";
 }
 
-let drawn = "";
 /** Paints the view into box, for the hour (0-24, with fractions) and a weather code */
 export function drawView(box, hour, code, narrow) {
   const phase = phaseAt(hour);
@@ -163,8 +164,9 @@ export function drawView(box, hour, code, narrow) {
   const sig = phase + "|" + code + "|" + Math.round(hour * 2) + "|" + !!narrow;
   box.parentNode.classList.toggle("is-dusk", L.dark);
   box.parentNode.setAttribute("data-light", phase);
-  if (sig === drawn) return;
-  drawn = sig;
+  // each view keeps its own note of what it shows (the display has three)
+  if (box.getAttribute("data-sig") === sig) return;
+  box.setAttribute("data-sig", sig);
   const s = sky(L, phase, hour, code);
   box.innerHTML =
     '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><defs>' +
