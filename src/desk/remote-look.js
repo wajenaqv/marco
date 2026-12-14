@@ -480,9 +480,9 @@ export function buildLook(box) {
 }
 /** the tab came into view: clock faces can measure themselves, and the
     wallpaper stills start being made */
-export function showLook() {
+export function showLook(tab) {
   drawClockFaces();
-  makeThumbs();
+  if (tab === "look") makeThumbs(); // the wallpaper pages are heavy: only on Look
 }
 addEventListener("resize", () => clockFaces.length && drawClockFaces());
 

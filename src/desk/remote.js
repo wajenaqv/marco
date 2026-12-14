@@ -79,7 +79,7 @@ function go(tab, quiet) {
   } catch (e) {}
   if (!quiet) window.scrollTo({ top: 0, behavior: "instant" });
   // the wallpaper stills are wanted on Now (quick changes) and Look
-  if (tab === "look" || tab === "now") requestAnimationFrame(showLook);
+  if (tab === "look" || tab === "now") requestAnimationFrame(() => showLook(tab));
   // each tab's data is fetched the first time it's opened (dates are always
   // wanted, for coming up on Now)
   if (tab === "photos" && !loaded.photos) (loaded.photos = true), loadPhotos();
