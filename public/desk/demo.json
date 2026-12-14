@@ -1,0 +1,78 @@
+{
+  "items": [
+    {
+      "title": "Sam's birthday",
+      "kind": "birthday",
+      "md": "01-15"
+    },
+    {
+      "title": "Alex's birthday",
+      "kind": "birthday",
+      "md": "03-21"
+    },
+    {
+      "title": "Mum and Dad's anniversary",
+      "kind": "anniversary",
+      "md": "05-04"
+    },
+    {
+      "title": "Priya's birthday",
+      "kind": "birthday",
+      "md": "07-09"
+    },
+    {
+      "title": "Jordan's birthday",
+      "kind": "birthday",
+      "md": "09-30"
+    },
+    {
+      "title": "Our anniversary",
+      "kind": "anniversary",
+      "md": "11-12"
+    },
+    {
+      "title": "Weekend away",
+      "kind": "event",
+      "date": "2027-06-18",
+      "end": "2027-06-20"
+    }
+  ],
+  "weather": {
+    "temp": 21,
+    "humidity": 48,
+    "code": 1,
+    "day": true,
+    "aqi": 32,
+    "dust": 4,
+    "pm10": 12,
+    "warn": null
+  },
+  "nowPlaying": {
+    "playing": true,
+    "title": "Sample Song",
+    "artists": [
+      "Demo Artist"
+    ],
+    "album": "Demo Album",
+    "image": "demo/cover.svg",
+    "duration_ms": 214000,
+    "progress_ms": 61000
+  },
+  "photos": [
+    {
+      "src": "demo/photo-1.svg"
+    },
+    {
+      "src": "demo/photo-2.svg"
+    },
+    {
+      "src": "demo/photo-3.svg"
+    }
+  ],
+  "wifi": {
+    "ssid": "Guest network",
+    "pass": "change-me",
+    "sec": "password"
+  },
+  "jam": null
+}

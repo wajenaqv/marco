@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler deploy"
+    "setup": "bun scripts/setup.js",
+    "deploy": "vite build && wrangler deploy",
+    "keys": "bun scripts/make-key.js",
+    "spotify": "bun scripts/spotify-token.js"
   },
   "devDependencies": {
     "vite": "^8.3.6",

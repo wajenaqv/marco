@@ -581,7 +581,7 @@ function npSay(text) {
 // Through /api/desk/player (worker/index.js), which asks Spotify. It needs
 // Spotify Premium and a sign-in that allows control; the reason shows if not.
 const NP_SAYS = {
-  "needs permission": "play and skip need a one-time spotify sign-in on your PC",
+  "needs permission": "play and skip need a one-time spotify sign-in: bun run spotify",
   "no device": "play something on spotify first",
   premium: "needs spotify premium",
 };

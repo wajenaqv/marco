@@ -21,7 +21,7 @@ export const WALLS = [
 // AfterGlow's clock styles (afterglow/clockstyles.js); "text" is the plain one
 export const CLOCKS = [
   { id: "text", name: "plain" },
-  { id: "heywajih", name: "heywajih" },
+  { id: "heywajih", name: "block" },
   { id: "extruded", name: "extruded" },
   { id: "flip-dot", name: "flip-dot" },
   { id: "words", name: "words" },
@@ -477,7 +477,7 @@ function fillFrame(box, s, change) {
     x.frame = true;
     x.frameAt = Date.now();
   };
-  toggle(box, "fit to frame", "keeps the clock and photos inside the mat (on the iPad only)", s.frame, (v) =>
+  toggle(box, "fit to frame", "keeps the clock and photos inside the mat (on the display only)", s.frame, (v) =>
     change((x) => {
       x.frame = v;
       x.frameAt = v ? Date.now() : 0;

@@ -62,11 +62,11 @@ function drawViews() {
   const r = document.createElement("button");
   r.type = "button";
   r.className = "desk-choice set-reload" + (Date.now() - reloadSent < 2500 ? " is-sent" : "");
-  r.textContent = Date.now() - reloadSent < 2500 ? "sent ✓" : "reload the iPad";
+  r.textContent = Date.now() - reloadSent < 2500 ? "sent ✓" : "reload the display";
   r.addEventListener("click", () => {
     reloadSent = Date.now();
     change((x) => (x.reloadAt = now()));
-    say("the iPad reloads within a few seconds");
+    say("the display reloads within a few seconds");
     setTimeout(() => drawViews(), 2600);
   });
   viewBox.appendChild(r);
@@ -102,7 +102,7 @@ function load() {
     } catch (e) {
       got({ settings: null, rev: 0 });
     }
-    return say("preview: changes go to the iPad page in this browser");
+    return say("preview: changes go to the display page in this browser");
   }
   if (!key) return say("no key: open this page from the link with the key in it");
   const sent = Date.now();
@@ -127,7 +127,7 @@ function change(fn) {
     rev += 1;
     try {
       localStorage.setItem("desk-demo-state", JSON.stringify({ settings: settings, rev: rev }));
-      say("sent to the iPad page");
+      say("sent to the display page");
     } catch (e) {
       say("this browser won't let the preview save");
     }
@@ -144,7 +144,7 @@ function change(fn) {
     body: JSON.stringify({ patch: patch }),
   })
     .then((res) => {
-      if (res.status === 403) throw new Error("this key can't change the iPad");
+      if (res.status === 403) throw new Error("this key can't change the display");
       if (res.status === 409) {
         // the server wants patches from a newer build of this page
         location.reload();
@@ -155,7 +155,7 @@ function change(fn) {
     })
     .then((data) => {
       got(data, sent);
-      say("sent: the iPad shows it within 5 seconds");
+      say("sent: the display shows it within 5 seconds");
     })
     .catch((err) => say(err.message))
     .then(() => (busy = false));
@@ -239,7 +239,7 @@ function saveCrop(p, c) {
   })
     .then((res) => {
       if (!res.ok) throw new Error("couldn't save the crop (" + res.status + ")");
-      sayPhotos(c ? "crop saved: the iPad uses it the next time this photo shows" : "crop reset");
+      sayPhotos(c ? "crop saved: the display uses it the next time this photo shows" : "crop reset");
       change(() => {}); // a new state, so the iPad asks for the photos again
     })
     .catch((err) => sayPhotos(err.message));
@@ -263,7 +263,7 @@ function buildEditor() {
   ed.wrap.style.display = "none";
   const panel = make("div", "desk-crop-panel desk-glass", ed.wrap);
   make("h2", "desk-card-title", panel).textContent = "edit crop";
-  make("p", "desk-photo-note", panel).textContent = "Drag to move the photo, zoom with the slider, the mouse wheel or two fingers. This is what the iPad shows.";
+  make("p", "desk-photo-note", panel).textContent = "Drag to move the photo, zoom with the slider, the mouse wheel or two fingers. This is what the display shows.";
   ed.box = make("div", "desk-pic-box desk-crop-box can-move", panel);
   ed.img = make("img", "", ed.box);
   ed.img.alt = "";
@@ -393,8 +393,8 @@ function closeEditor() {
 function drawPhotos() {
   const n = photoList.length;
   noteEl.textContent =
-    n + " of " + PHOTO_LIMIT + " photos, shown here as the iPad shows them. Tap a photo to change its crop." +
-    (demo ? " In this preview they stay on this page; the iPad page shows sample photos." : "");
+    n + " of " + PHOTO_LIMIT + " photos, shown here as the display shows them. Tap a photo to change its crop." +
+    (demo ? " In this preview they stay on this page; the display page shows sample photos." : "");
   meter.style.width = Math.min(100, (n / PHOTO_LIMIT) * 100) + "%";
   meter.parentNode.classList.toggle("is-full", n >= PHOTO_LIMIT);
   thumbs.textContent = "";
@@ -615,7 +615,7 @@ function removePhoto(id) {
       delete thumbUrls[id];
       photoList = photoList.filter((p) => p.id !== id);
       drawPhotos();
-      sayPhotos("removed: the iPad stops showing it within 10 minutes");
+      sayPhotos("removed: the display stops showing it within 10 minutes");
     })
     .catch((err) => sayPhotos(err.message));
 }
@@ -643,7 +643,7 @@ function drawWifiForm() {
   wifiNote.textContent = wifiSaved
     ? "Saved: " + wifiSaved.ssid + (wifiSaved.sec === "open" ? " (no password)." : ". Leave the password empty to keep the saved one.") +
       (demo ? " In this preview nothing leaves this page." : "")
-    : "Not set yet. The iPad's wifi screen shows a QR code for it once it's saved.";
+    : "Not set yet. The display's wifi screen shows a QR code for it once it's saved.";
   wifiPassField.style.display = open ? "none" : "";
   wifiSecBox.textContent = "";
   SECS.forEach((o) => {
@@ -691,7 +691,7 @@ function sendWifi(method, body) {
     } catch (e) {}
     wifiPass.value = "";
     if (method === "DELETE") wifiSsid.value = "";
-    wifiSay.textContent = method === "DELETE" ? "forgotten" : "saved (the preview's iPad page shows a sample code)";
+    wifiSay.textContent = method === "DELETE" ? "forgotten" : "saved (the preview's display page shows a sample code)";
     return loadWifi();
   }
   wifiSay.textContent = "saving...";
@@ -800,7 +800,7 @@ const JAM_OK = /^https:\/\/(open\.spotify\.com|spotify\.link)\/\S+$/;
 function gotJam(j) {
   const on = j && j.link && (!j.until || Date.now() < j.until) ? j : null;
   jamNote.textContent = on
-    ? "On the iPad's wifi screen until " + new Date(on.until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."
+    ? "On the display's wifi screen until " + new Date(on.until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."
     : "No Jam on now. Start one in Spotify on your phone, tap Share, copy the link and paste it here.";
 }
 function loadJam() {
@@ -824,7 +824,7 @@ function sendJam(method, link) {
       localStorage.setItem("desk-demo-jam", JSON.stringify(j));
     } catch (e) {}
     jamInput.value = "";
-    jamSay.textContent = method === "DELETE" ? "cleared" : "sent to the iPad page";
+    jamSay.textContent = method === "DELETE" ? "cleared" : "sent to the display page";
     gotJam(j);
     return change(() => {}); // so the preview's iPad page picks it up
   }
@@ -841,7 +841,7 @@ function sendJam(method, link) {
       if (!r[0].ok) throw new Error(r[1].error || "couldn't save (" + r[0].status + ")");
       jamInput.value = "";
       gotJam(r[1].jam);
-      jamSay.textContent = method === "DELETE" ? "cleared" : "on the iPad's wifi screen";
+      jamSay.textContent = method === "DELETE" ? "cleared" : "on the display's wifi screen";
       change(() => {}); // a new state, so the iPad picks the change up within 5 seconds
     })
     .catch((err) => (jamSay.textContent = err.message));
@@ -950,7 +950,7 @@ function editDate(it) {
 function drawDates() {
   const yearlyN = dates.filter((d) => d.md).length;
   dateNote.textContent =
-    dates.length + " dates (" + yearlyN + " every year). They show on the iPad's up next, and under the weather when they're close." +
+    dates.length + " dates (" + yearlyN + " every year). They show on the display's up next, and under the weather when they're close." +
     (demo ? " In this preview they stay on this page." : "");
   dateList.textContent = "";
   dates
@@ -1023,7 +1023,7 @@ function sendDate(method, body, id) {
       if (!r[0].ok) throw new Error(r[1].error || "couldn't save (" + r[0].status + ")");
       if (method !== "DELETE") resetDateForm();
       gotDates(r[1].items);
-      dateSay.textContent = method === "DELETE" ? "removed" : "saved: on the iPad within a few seconds";
+      dateSay.textContent = method === "DELETE" ? "removed" : "saved: on the display within a few seconds";
       change(() => {}); // a new state, so the iPad asks for the dates again
     })
     .catch((err) => (dateSay.textContent = err.message));

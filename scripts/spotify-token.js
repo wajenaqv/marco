@@ -1,23 +1,46 @@
-// One-time helper: get the Spotify refresh token that /api/now-playing uses.
+// Optional: connect Spotify, for the song on the desk and play, pause and skip.
 //
-// 1. Create an app at https://developer.spotify.com/dashboard with the
-//    redirect URI  http://127.0.0.1:8888/callback  (Web API).
-// 2. In PowerShell, from the repo folder:
-//      $env:SPOTIFY_CLIENT_ID = "your client id"
-//      $env:SPOTIFY_CLIENT_SECRET = "your client secret"
-//      bun scripts/spotify-token.js
-// 3. Open the printed link, log in and agree. The refresh token is printed
-//    here in your terminal. Put the three values in Cloudflare as secrets
-//    (Workers -> your Worker -> Settings -> Variables and secrets):
-//    SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN.
+//   bun run spotify
 //
-// Nothing is saved to disk; the secrets only ever appear in your terminal.
+// Before you run it, create an app at https://developer.spotify.com/dashboard
+// (any name), with the redirect URI  http://127.0.0.1:8888/callback  and the
+// Web API ticked. Its Settings page shows the client ID and client secret.
+//
+// The script asks for those two (or reads SPOTIFY_CLIENT_ID and
+// SPOTIFY_CLIENT_SECRET from the environment), prints a link to sign in to
+// Spotify, and then stores all three values as Cloudflare secrets on your
+// Worker (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN).
+// Nothing is written to disk. Add --print to only print the refresh token.
+//
+// Skip and pause need Spotify Premium; showing the song works on any account.
 
-const id = process.env.SPOTIFY_CLIENT_ID;
-const secret = process.env.SPOTIFY_CLIENT_SECRET;
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+
+const printOnly = process.argv.includes("--print");
+let id = process.env.SPOTIFY_CLIENT_ID;
+let secret = process.env.SPOTIFY_CLIENT_SECRET;
 if (!id || !secret) {
-  console.error("Set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET first (see the top of this file).");
-  process.exit(1);
+  if (!process.stdin.isTTY) {
+    console.error("Set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET first (see the top of this file).");
+    process.exit(1);
+  }
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  console.log("Your Spotify app's Settings page (developer.spotify.com/dashboard) shows these two.\n");
+  id ||= (await rl.question("Client ID: ")).trim();
+  secret ||= (await rl.question("Client secret: ")).trim();
+  rl.close();
+  if (!id || !secret) process.exit(1);
+}
+
+function putSecret(name, value) {
+  const win = process.platform === "win32";
+  const local = existsSync("node_modules/.bin/wrangler");
+  const cmd = local ? (win ? "node_modules\\.bin\\wrangler.cmd" : "node_modules/.bin/wrangler") : "npx";
+  const argv = local ? ["secret", "put", name] : ["--yes", "wrangler", "secret", "put", name];
+  const res = spawnSync(cmd, argv, { input: value, encoding: "utf8", shell: win });
+  return res.status === 0;
 }
 
 const REDIRECT = "http://127.0.0.1:8888/callback";
@@ -48,17 +71,39 @@ const server = Bun.serve({
       setTimeout(() => process.exit(1), 300);
       return page("Something went wrong. Check your terminal.");
     }
-    console.log("\nSPOTIFY_REFRESH_TOKEN (add it to Cloudflare as a secret):\n");
-    console.log(data.refresh_token);
-    console.log("\nDone. You can close the browser tab.");
-    setTimeout(() => {
-      server.stop();
-      process.exit(0);
-    }, 300);
-    return page("Done. Copy the refresh token from your terminal, then close this tab.");
+    const finish = (code) =>
+      setTimeout(() => {
+        server.stop();
+        process.exit(code);
+      }, 300);
+    if (printOnly) {
+      console.log("\nSPOTIFY_REFRESH_TOKEN:\n");
+      console.log(data.refresh_token);
+      finish(0);
+      return page("Done. Copy the refresh token from your terminal, then close this tab.");
+    }
+    console.log("\nSigned in. Saving the three secrets to your Cloudflare Worker...");
+    const saved = [
+      ["SPOTIFY_CLIENT_ID", id],
+      ["SPOTIFY_CLIENT_SECRET", secret],
+      ["SPOTIFY_REFRESH_TOKEN", data.refresh_token],
+    ].every(([name, value]) => {
+      const done = putSecret(name, value);
+      console.log(`  ${done ? "✓" : "✗"} ${name}`);
+      return done;
+    });
+    if (!saved) {
+      console.log("\nSome secrets didn't save (is the Worker deployed? run `bun run setup` first).");
+      console.log("Run `bun run spotify --print` to get the token and add the three in the Cloudflare dashboard.");
+      finish(1);
+      return page("Signed in, but saving to Cloudflare failed. Check your terminal.");
+    }
+    console.log("\nDone. The desk shows what's playing within a few seconds. You can close the browser tab.");
+    finish(0);
+    return page("Done. Spotify is connected; you can close this tab.");
   },
 });
 
-console.log("Open this link, log in to Spotify and agree:\n");
+console.log("\nOpen this link, log in to Spotify and agree:\n");
 console.log(authorize);
 console.log("\nWaiting for Spotify on http://127.0.0.1:8888/callback ...");
