@@ -1,0 +1,1502 @@
+/* The iPad desk display (desk/index.html, src/desk/desk.js). Sizes use
+   --vw and --vh, the page's own width and height in hundredths, so they stay
+   right when the orientation setting turns the page (desk.js sets them). Safari 12: no
+   flexbox gap, so spacing is margins; Vite lowers the rest (cssTarget). */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body.desk {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font-family: "JetBrains Mono", Menlo, monospace;
+  color: #f2f6f7;
+}
+
+/* the wallpaper fills the screen and never takes a touch: swipes land on the page */
+.desk-wall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+/* photo mode: each photo fades in over the last. Landscape ones fill the
+   screen; portrait ones show whole, on black */
+.desk-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  -webkit-transition: opacity 1.5s;
+  transition: opacity 1.5s;
+  pointer-events: none;
+}
+.desk-photo.is-tall { object-fit: contain; }
+/* shown whole, a portrait photo stays centred whatever crop focus it has */
+body:not(.is-framed) .desk-photo.is-tall { object-position: 50% 50% !important; }
+.desk-photo.is-on { opacity: 1; }
+
+/* The screens around home: up next slides in from the right (photos is
+   further right, but it's the photos themselves, under the clock), the timer
+   comes up from below, wifi comes down from above, and settings fades in over
+   whatever is showing. The wallpaper stays visible behind the panels */
+.desk-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 10, 14, 0.82);
+  -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+}
+.desk-from-right { -webkit-transform: translate3d(100%, 0, 0); transform: translate3d(100%, 0, 0); }
+.next-left #next,
+.music-left #music { -webkit-transform: translate3d(-100%, 0, 0); transform: translate3d(-100%, 0, 0); }
+.desk-from-below { -webkit-transform: translate3d(0, 100%, 0); transform: translate3d(0, 100%, 0); }
+.desk-from-above { -webkit-transform: translate3d(0, -100%, 0); transform: translate3d(0, -100%, 0); }
+.on-next #next,
+.on-music #music,
+.on-timer #timer-screen,
+.on-wifi #wifi-screen {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+}
+.desk-settings {
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transition: opacity 0.3s, visibility 0s 0.3s;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+  background: rgba(0, 10, 14, 0.9);
+}
+.on-settings .desk-settings {
+  opacity: 1;
+  visibility: visible;
+  -webkit-transition: opacity 0.3s;
+  transition: opacity 0.3s;
+}
+.desk-close { margin-left: auto; }
+.can-full .desk-full { margin-left: auto; }
+.can-full .desk-close { margin-left: 1.2vmin; }
+.desk-full-note { margin: 0 0 calc(var(--vh, 1vh) * 1.5); }
+/* the small "tap to go fullscreen" hint, bottom left, after fullscreen closes */
+.desk-full-hint {
+  position: fixed;
+  left: 3vmin;
+  bottom: 3vmin;
+  z-index: 5;
+  padding: 0.8vmin 1.8vmin;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.8vmin;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-transition: opacity 0.6s;
+  transition: opacity 0.6s;
+}
+.full-hint-on .desk-full-hint { opacity: 1; }
+.on-settings .desk-full-hint { opacity: 0; }
+/* the photos screen with no photos yet */
+.desk-photos-empty {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: calc(var(--vh, 1vh) * 2.8);
+  color: #fff6e3;
+  text-shadow: 0 0.08em 0.5em rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  -webkit-transition: opacity 0.45s;
+  transition: opacity 0.45s;
+  pointer-events: none;
+}
+.on-photos.no-photos .desk-photos-empty { opacity: 1; }
+
+/* the clock and now playing, bottom left on the wallpaper. The wallpapers are
+   bright, so a soft shadow keeps the white text readable over them */
+.desk-corner {
+  position: absolute;
+  left: calc(var(--vw, 1vw) * 5);
+  bottom: calc(var(--vh, 1vh) * 6);
+  right: calc(var(--vw, 1vw) * 5);
+  color: #ffffff;
+  text-shadow: 0 0.05em 0.35em rgba(0, 0, 0, 0.45);
+  /* the drift (desk.js moveClock) glides over a minute, too slow to notice */
+  -webkit-transition: opacity 0.45s, -webkit-transform 60s linear;
+  transition: opacity 0.45s, transform 60s linear;
+  pointer-events: none;
+}
+/* the clock's other places: bottom right, the top corners, the centre */
+.desk-corner.pos-br,
+.desk-corner.pos-tr,
+.desk-corner.pos-c {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+.desk-corner.pos-br,
+.desk-corner.pos-tr {
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+  text-align: right;
+}
+.desk-corner.pos-tl,
+.desk-corner.pos-tr {
+  bottom: auto;
+  top: calc(var(--vh, 1vh) * 6);
+}
+.desk-corner.pos-c {
+  top: 0;
+  bottom: 0;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+}
+/* switching corners: a slow fade out, the move, a slow fade back in */
+.desk-corner.is-slow {
+  -webkit-transition: opacity 1.5s, -webkit-transform 60s linear;
+  transition: opacity 1.5s, transform 60s linear;
+}
+.desk-corner.is-away { opacity: 0; }
+/* the clock shows on home and photos only */
+.on-next .desk-corner,
+.on-music .desk-corner,
+.on-timer .desk-corner,
+.on-wifi .desk-corner,
+.on-settings .desk-corner { opacity: 0; }
+
+/* big clock: the clock fills the middle of the screen */
+.desk-corner.is-big {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+}
+.is-big .desk-time { font-size: 28vmin; }
+.is-big .desk-day { font-size: 4vmin; margin-top: calc(var(--vh, 1vh) * 2); }
+.is-big .desk-np { max-width: calc(var(--vw, 1vw) * 80); }
+
+/* AfterGlow's clock styles: rows of characters, the faint ones dimmer */
+.desk-time.is-grid { letter-spacing: 0; }
+.desk-grid {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-ligatures: none;
+}
+.desk-faint { opacity: 0.32; }
+
+/* The clock has to stand out from the wallpaper, which on shimmer is made of
+   the same kind of characters: a faint, soft shade sits behind the clock and the
+   date (over the wallpaper, under the clock), the clock is a warm white with a
+   glow, and its shading cells are tinted so they read as part of the clock. */
+.desk-clock {
+  position: relative;
+  z-index: 0; /* its own layer, so the patch stays above the wallpaper */
+  display: inline-block;
+}
+.desk-clock:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  bottom: -40%;
+  left: -20%;
+  right: -20%;
+  background: -webkit-radial-gradient(center, ellipse closest-side, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0));
+  background: radial-gradient(ellipse closest-side at center, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.desk-time {
+  color: #fff6e3;
+  text-shadow: 0 0 0.12em rgba(255, 210, 150, 0.5), 0 0.03em 0.25em rgba(0, 0, 0, 0.5);
+}
+.desk-grid .desk-faint {
+  opacity: 0.5;
+  color: #e0a35c;
+  text-shadow: none;
+}
+.desk-day {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.55);
+}
+
+/* the timer, under the clock */
+.desk-timer {
+  font-size: 4.2vmin;
+  font-weight: 700;
+  margin-top: calc(var(--vh, 1vh) * 2.4);
+  color: #fff4d6;
+}
+.desk-timer.is-paused { opacity: 0.7; }
+.desk-timer.is-done,
+.desk-timer-big.is-done {
+  -webkit-animation: desk-flash 1s infinite;
+  animation: desk-flash 1s infinite;
+}
+@-webkit-keyframes desk-flash { 50% { opacity: 0.25; } }
+@keyframes desk-flash { 50% { opacity: 0.25; } }
+
+/* dim, and the night screen (nearly black, wallpaper stopped) */
+.desk-dim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-transition: opacity 1.2s;
+  transition: opacity 1.2s;
+}
+.desk-time {
+  font-size: 13vmin;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.desk-ampm {
+  font-size: 0.3em;
+  font-weight: 400;
+  margin-left: 0.25em;
+  letter-spacing: 0;
+}
+.desk-day {
+  font-size: 3.4vmin;
+  margin-top: calc(var(--vh, 1vh) * 1.2);
+}
+.desk-np.is-gone { opacity: 0; }
+.desk-np {
+  -webkit-transition: opacity 0.8s;
+  transition: opacity 0.8s;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: calc(var(--vh, 1vh) * 4);
+  max-width: calc(var(--vw, 1vw) * 70);
+}
+.desk-art {
+  width: 11vmin;
+  height: 11vmin;
+  -webkit-flex: none;
+  flex: none;
+  margin-right: 2.4vmin;
+  border-radius: 1vmin;
+  box-shadow: 0 0.4vmin 2vmin rgba(0, 0, 0, 0.45);
+  object-fit: cover;
+}
+/* the Afterglow cover: the album cover redrawn as characters in its own colours */
+.desk-art-ascii { background: #06161d; object-fit: fill; }
+.desk-np-text { min-width: 0; }
+.desk-np-label {
+  font-size: 1.9vmin;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.desk-np-title,
+.desk-np-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.desk-np-title {
+  font-size: 3.4vmin;
+  font-weight: 700;
+  margin-top: calc(var(--vh, 1vh) * 0.5);
+}
+.desk-np-artist { font-size: 2.6vmin; opacity: 0.9; }
+
+/* the weather, under the date: temperature and humidity, and a warning when
+   the air is dusty or hazy */
+.desk-weather {
+  font-size: 2.8vmin;
+  margin-top: calc(var(--vh, 1vh) * 0.8);
+  color: #fff6e3;
+  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.55);
+}
+.desk-weather b {
+  margin-left: 0.6em;
+  padding: 0.1em 0.5em;
+  border-radius: 0.4em;
+  font-weight: 700;
+  color: #2a1400;
+  background: #ffc46b;
+  text-shadow: none;
+}
+.is-big .desk-weather { font-size: 3.4vmin; }
+/* coming up: the nearest dates, under the weather */
+.desk-soon {
+  font-size: 2.6vmin;
+  margin-top: calc(var(--vh, 1vh) * 0.8);
+  color: #fff6e3;
+  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.55);
+}
+.desk-soon-row { margin-top: 0.25em; }
+.desk-soon-row.is-today { font-weight: 700; color: #ffe3b8; }
+.is-big .desk-soon { font-size: 3.2vmin; }
+
+/* play, pause and skip: in the controls a tap fades in over home and photos
+   (over the page, so nothing under them moves), and on the music screen */
+.desk-np-ctl {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.desk-np-ctl button {
+  width: 9vmin;
+  height: 9vmin;
+  margin: 0 1.4vmin;
+  padding: 2vmin;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 246, 227, 0.12);
+  -webkit-appearance: none;
+  cursor: pointer;
+  -webkit-flex: none;
+  flex: none;
+}
+.desk-np-ctl button[data-act="toggle"] { width: 12vmin; height: 12vmin; padding: 3vmin; background: rgba(255, 246, 227, 0.22); }
+.desk-np-ctl svg { display: block; width: 100%; height: 100%; fill: #fff6e3; }
+.desk-np-ctl button:active { background: rgba(255, 240, 204, 0.38); }
+
+/* the controls over the page: in the middle, faded in and out. A plain dark
+   card, not the blurred glass: blurring the moving wallpaper is too much for
+   the old iPad */
+.desk-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  max-width: calc(var(--vw, 1vw) * 82);
+  padding: 3.2vmin 4.4vmin 3.6vmin;
+  border-radius: 3.2vmin;
+  background: rgba(6, 22, 29, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 1.6vmin 5vmin rgba(0, 0, 0, 0.4);
+  color: #fff6e3;
+  text-align: center;
+  font-family: "JetBrains Mono", Menlo, monospace;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-transform: translate(-50%, -50%) scale(0.96);
+  transform: translate(-50%, -50%) scale(0.96);
+  -webkit-transition: opacity 0.3s, -webkit-transform 0.3s, visibility 0s 0.3s;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+}
+.ctl-open.on-home .desk-pop,
+.ctl-open.on-photos .desk-pop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  -webkit-transition: opacity 0.3s, -webkit-transform 0.3s;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.desk-pop-song {
+  display: block;
+  width: 100%;
+  min-width: 44vmin;
+  margin: 0;
+  padding: 0 0 0.4vmin;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.desk-pop-song .desk-np-label { display: block; }
+.desk-pop-title,
+.desk-pop-artist {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.desk-pop-title { font-size: 3.6vmin; font-weight: 700; margin-top: 0.8vmin; }
+.desk-pop-title:after { content: " \203A"; opacity: 0.6; font-weight: 400; }
+.desk-pop-artist { font-size: 2.6vmin; opacity: 0.85; margin-top: 0.4vmin; }
+.desk-pop .desk-np-ctl { margin-top: 2.6vmin; }
+
+/* the music screen: the cover on the left, the song on the right (stacked
+   when the iPad stands up) */
+.desk-music {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: calc(var(--vh, 1vh) * 7) calc(var(--vw, 1vw) * 7);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  color: #fff6e3;
+}
+.desk-music-art {
+  -webkit-flex: none;
+  flex: none;
+  width: calc(var(--vh, 1vh) * 56);
+  height: calc(var(--vh, 1vh) * 56);
+  margin-right: calc(var(--vw, 1vw) * 6);
+  position: relative;
+  overflow: hidden;
+  border-radius: 2vmin;
+}
+.desk-music-art.is-cover,
+.desk-music-art.is-ascii { box-shadow: 0 1vmin 4vmin rgba(0, 0, 0, 0.5); }
+.desk-music-art.is-wait { background: rgba(255, 246, 227, 0.06); }
+/* one of these at a time, laid exactly over the box */
+.desk-music-cover {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 2vmin;
+  object-fit: cover;
+}
+.is-cover #m-cover,
+.is-ascii #m-ascii { display: block; }
+.desk-music-info { -webkit-flex: 0 1 auto; flex: 0 1 auto; min-width: 0; width: calc(var(--vw, 1vw) * 40); }
+.desk-music-title {
+  font-size: 5.4vmin;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 1.2vmin;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.desk-music-artist { font-size: 3.2vmin; opacity: 0.85; margin-top: 1vmin; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.desk-music-bar {
+  margin-top: 4vmin;
+  height: 0.8vmin;
+  border-radius: 0.4vmin;
+  background: rgba(255, 246, 227, 0.2);
+  overflow: hidden;
+}
+.desk-music-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #fff0cc;
+  -webkit-transition: width 1s linear;
+  transition: width 1s linear;
+}
+.desk-music-times {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin-top: 1.2vmin;
+  font-size: 2.2vmin;
+  opacity: 0.7;
+}
+.desk-music-ctl { -webkit-justify-content: flex-start; justify-content: flex-start; margin: 3.6vmin -1.4vmin 0; }
+.desk-music-ctl button { width: 11vmin; height: 11vmin; padding: 2.6vmin; }
+.desk-music-ctl button[data-act="toggle"] { width: 15vmin; height: 15vmin; padding: 3.8vmin; }
+.is-tall-page .desk-music { -webkit-flex-direction: column; flex-direction: column; text-align: center; }
+.is-tall-page .desk-music-art {
+  width: calc(var(--vw, 1vw) * 66);
+  height: calc(var(--vw, 1vw) * 66);
+  margin: 0 0 calc(var(--vh, 1vh) * 4);
+}
+.is-tall-page .desk-music-info { width: calc(var(--vw, 1vw) * 76); }
+.music-no-art .desk-music-art { display: none; }
+.music-no-art .desk-music-info { width: calc(var(--vw, 1vw) * 70); text-align: center; }
+.is-tall-page .desk-music-ctl,
+.music-no-art .desk-music-ctl { -webkit-justify-content: center; justify-content: center; margin-left: 0; margin-right: 0; }
+.desk-np-note { font-size: 2.2vmin; margin-top: calc(var(--vh, 1vh) * 0.8); color: #ffc46b; }
+
+/* a card: the remote's parts, and the crop editor */
+.desk-card {
+  background: rgba(143, 180, 189, 0.07);
+  border: 1px solid rgba(143, 180, 189, 0.18);
+  border-radius: 2vmin;
+  padding: 2.4vmin 2.6vmin 0.6vmin;
+}
+.desk-card-title {
+  font-size: 2vmin;
+  color: #33ff99;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 1.5vmin;
+}
+
+.desk-set-row { margin-bottom: 1.6vmin; }
+.desk-set-label {
+  font-size: 1.9vmin;
+  color: #8fb4bd;
+  margin: 0 0 0.7vmin;
+}
+/* a row of pills on one track; it wraps if a card is narrow */
+.desk-seg {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(143, 180, 189, 0.2);
+  border-radius: 3vmin;
+  padding: 0.5vmin;
+  line-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.desk-seg .desk-choice {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 2.6vmin;
+  padding: 1.1vmin 1.8vmin;
+  font-size: 2.2vmin;
+  line-height: 1.2;
+  color: #c4d6da;
+}
+.desk-seg .desk-choice.is-on {
+  background: #ffefcc;
+  color: #00141a;
+  font-weight: 700;
+}
+/* the timer's buttons, and the old rows */
+.desk-choices { margin-bottom: calc(var(--vh, 1vh) * 2.4); }
+.desk-timer-big {
+  font-size: 18vmin;
+  font-weight: 700;
+  color: #fff4d6;
+  line-height: 1;
+  margin-bottom: calc(var(--vh, 1vh) * 3);
+}
+.desk-choice {
+  font-family: inherit;
+  font-size: 2.6vmin;
+  color: #d9e6e9;
+  background: rgba(143, 180, 189, 0.1);
+  border: 1px solid rgba(143, 180, 189, 0.35);
+  border-radius: 1.2vmin;
+  padding: 1.6vmin 2.4vmin;
+  margin: 0 1.4vmin 1.4vmin 0;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.desk-choice.is-on {
+  color: #00141a;
+  background: #ffefcc;
+  border-color: #ffefcc;
+  font-weight: 700;
+}
+
+.desk-inner {
+  box-sizing: border-box;
+  height: 100%;
+  padding: calc(var(--vh, 1vh) * 6) calc(var(--vw, 1vw) * 6) calc(var(--vh, 1vh) * 5);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.desk-head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  font-size: 2.6vmin;
+  margin-bottom: calc(var(--vh, 1vh) * 4.5);
+}
+.desk-prompt { color: #33ff99; }
+.desk-cmd { color: #ffffff; }
+.desk-today { color: #8fb4bd; }
+
+.desk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  -webkit-flex: 1;
+  flex: 1;
+}
+
+.desk-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  font-size: 3.6vmin;
+  line-height: 1.25;
+  padding: calc(var(--vh, 1vh) * 1.35) 0;
+  border-bottom: 1px solid rgba(143, 180, 189, 0.16);
+  color: #d9e6e9;
+}
+.desk-row:last-child { border-bottom: 0; }
+.desk-when {
+  width: 9.5em;
+  -webkit-flex: none;
+  flex: none;
+  color: #8fb4bd;
+}
+.desk-title {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-right: 1em;
+}
+.desk-date {
+  -webkit-flex: none;
+  flex: none;
+  color: #8fb4bd;
+  font-size: 0.8em;
+}
+/* within a week: the countdown in the shimmer's sunlight colour */
+.is-soon .desk-when { color: #ffefcc; }
+/* today: the whole row lights up */
+.is-today { color: #ffffff; }
+.is-today .desk-when,
+.is-today .desk-title {
+  color: #fff4d6;
+  font-weight: 700;
+  text-shadow: 0 0 0.6em rgba(255, 239, 204, 0.55);
+}
+.desk-empty { color: #8fb4bd; }
+
+.desk-status {
+  margin: calc(var(--vh, 1vh) * 2) 0 0;
+  font-size: 1.8vmin;
+  color: #5f8590;
+}
+
+/* three dots at the bottom: which screen, shown for a moment after a swipe */
+.desk-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--vh, 1vh) * 2.2);
+  text-align: center;
+  opacity: 0;
+  -webkit-transition: opacity 0.6s;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.dots-on .desk-dots { opacity: 1; }
+.desk-dots i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.desk-dots i.on { background: rgba(255, 255, 255, 0.85); }
+
+/* the remote page (desk/remote.html), on a PC: scrolls, sized in px */
+html.desk-remote-html,
+html.desk-remote-html body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+body.desk-remote {
+  position: static;
+  margin: 0;
+  background: #00141a;
+  font-family: "JetBrains Mono", Menlo, monospace;
+  color: #f2f6f7;
+}
+.desk-remote .desk-inner {
+  display: block;
+  height: auto;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+.desk-remote .desk-head { font-size: 16px; margin-bottom: 32px; }
+.desk-remote h2.desk-set-label { font-size: 13px; font-weight: 400; margin: 32px 0 12px; text-transform: uppercase; letter-spacing: 0.12em; }
+.desk-remote .desk-choice { font-size: 15px; padding: 10px 16px; margin: 0 10px 10px 0; border-radius: 8px; }
+.desk-remote .desk-card { border-radius: 14px; padding: 20px 20px 6px; }
+.desk-remote .desk-card-title { font-size: 13px; margin-bottom: 16px; }
+.desk-remote .desk-set-row { margin-bottom: 16px; }
+.desk-remote .desk-seg { border-radius: 22px; padding: 4px; }
+.desk-remote .desk-seg .desk-choice { font-size: 14px; padding: 8px 14px; margin: 0; border-radius: 18px; }
+.desk-remote .desk-choices { margin-bottom: 16px; }
+.desk-remote .desk-timer-big { font-size: 72px; margin-bottom: 8px; }
+.desk-remote-link { display: inline-block; margin-top: calc(var(--vh, 1vh) * 2); text-decoration: none; }
+.desk-remote .desk-remote-link { margin: 0 0 18px; }
+
+/* the remote's photos: an upload button and thumbnails with remove buttons */
+.desk-photo-note { font-size: 14px; color: #8fb4bd; margin: 0 0 14px; }
+.desk-upload { position: relative; overflow: hidden; display: inline-block; cursor: pointer; }
+.desk-upload input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.desk-photo-say { font-size: 14px; margin-left: 6px; }
+.desk-photo-meter { height: 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.25); margin: 0 0 16px; overflow: hidden; }
+.desk-photo-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffe3b8, #fffaf0); border-radius: 4px; box-shadow: 0 0 8px rgba(255, 214, 150, 0.6); }
+.desk-photo-meter.is-full i { background: #ff9d7a; }
+/* previews cut as the iPad cuts them (remote.js): --pic-ratio is the screen's
+   or the cutout's height over its width */
+.desk-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); grid-gap: 16px; margin-top: 18px; }
+.desk-pic-box {
+  position: relative;
+  height: 0;
+  padding-top: var(--pic-ratio, 75%);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+  container-type: inline-size;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.desk-pic-box.can-move { cursor: grab; }
+.desk-pic-box.can-move:active { cursor: grabbing; }
+.desk-pic-box img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* the clock's place, marked faintly */
+.desk-pic-clock {
+  position: absolute;
+  left: 5%;
+  bottom: 6%;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-size: 4cqw;
+  line-height: 1.1;
+  padding: 0.3em 0.5em;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 0.4em;
+  pointer-events: none;
+}
+.desk-pic-clock b { display: block; font-size: 2.4em; font-weight: 300; }
+.desk-pic-clock span { display: block; opacity: 0.85; }
+.clock-br .desk-pic-clock, .clock-tr .desk-pic-clock { left: auto; right: 5%; text-align: right; }
+.clock-tl .desk-pic-clock, .clock-tr .desk-pic-clock { bottom: auto; top: 6%; }
+.clock-c .desk-pic-clock { left: 50%; bottom: auto; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); text-align: center; }
+.desk-pic-row { margin-top: 8px; }
+/* the remote's dates: one row each, the name over when it is */
+.desk-dates { list-style: none; margin: 18px 0 10px; padding: 0; }
+.desk-date {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.desk-date.is-editing { background: rgba(255, 240, 204, 0.08); border-radius: 10px; }
+.desk-date-text { -webkit-flex: 1; flex: 1; min-width: 0; }
+.desk-date-text b { display: block; font-weight: 600; color: #f3f8f9; }
+.desk-date-text span { display: block; font-size: 13px; color: rgba(240, 248, 250, 0.62); margin-top: 2px; }
+.desk-field input[type="date"] { color-scheme: dark; }
+/* the layout card: the order, and each screen's on/off with its moves */
+.desk-remote .desk-pic-btn { font-size: 13px; padding: 5px 12px; margin: 0 6px 0 0; }
+.desk-pic-box { cursor: pointer; }
+
+/* the remote's crop editor: one photo, big, cut as the iPad cuts it */
+.desk-crop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  background: rgba(4, 10, 14, 0.6);
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+.desk-crop-panel { padding: 20px 22px 12px; border-radius: 18px; max-width: 100%; box-sizing: border-box; }
+.desk-crop-panel .desk-card-title { font-size: 18px; margin: 0 0 6px; }
+.desk-crop-box { margin: 0 auto; cursor: grab; }
+.desk-crop-box:active { cursor: grabbing; }
+.desk-field.desk-crop-zoom { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 16px 0 12px; }
+.desk-field.desk-crop-zoom input { -webkit-flex: 1; flex: 1; margin-left: 14px; accent-color: #ffe3b8; }
+.desk-crop-row { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+body.is-cropping { overflow: hidden; }
+
+/* the Wi-Fi screen: a QR code guests scan to join the home Wi-Fi. Dark dots
+   on a light patch (the iPad's screen isn't OLED, so light-on-dark looks grey).
+   desk.js sizes the code to the page */
+.desk-wifi {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+.desk-qr {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--vh, 1vh) * 1.6);
+  box-shadow: 0 0 calc(var(--vh, 1vh) * 6) rgba(255, 240, 204, 0.22);
+  line-height: 0;
+}
+.desk-qr canvas { display: block; }
+/* one code, or the Wi-Fi and the Jam side by side (one above the other on a
+   tall page). Safari 12 has no flex gap: the second gets a margin */
+.desk-code {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.desk-wifi.is-two { -webkit-flex-direction: row; flex-direction: row; }
+.desk-wifi.is-two #jam-card { margin-left: calc(var(--vw, 1vw) * 7); }
+.desk-wifi.is-two.is-tall { -webkit-flex-direction: column; flex-direction: column; }
+.desk-wifi.is-two.is-tall #jam-card { margin-left: 0; margin-top: calc(var(--vh, 1vh) * 4); }
+/* a slow glint passes over the code now and then, like the shimmer wallpaper,
+   and the code rests still in between so phones can lock on */
+.desk-qr-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: -webkit-linear-gradient(left, rgba(255, 246, 225, 0) 0%, rgba(255, 246, 225, 0.38) 50%, rgba(255, 246, 225, 0) 100%);
+  background: linear-gradient(90deg, rgba(255, 246, 225, 0) 0%, rgba(255, 246, 225, 0.38) 50%, rgba(255, 246, 225, 0) 100%);
+  -webkit-transform: translate3d(-110%, 0, 0) skewX(-12deg);
+  transform: translate3d(-110%, 0, 0) skewX(-12deg);
+  pointer-events: none;
+}
+.on-wifi .desk-qr-shine {
+  -webkit-animation: desk-shine 12s ease-in-out 1.5s infinite;
+  animation: desk-shine 12s ease-in-out 1.5s infinite;
+}
+@-webkit-keyframes desk-shine {
+  0% { -webkit-transform: translate3d(-110%, 0, 0) skewX(-12deg); }
+  22% { -webkit-transform: translate3d(280%, 0, 0) skewX(-12deg); }
+  100% { -webkit-transform: translate3d(280%, 0, 0) skewX(-12deg); }
+}
+@keyframes desk-shine {
+  0% { transform: translate3d(-110%, 0, 0) skewX(-12deg); }
+  22% { transform: translate3d(280%, 0, 0) skewX(-12deg); }
+  100% { transform: translate3d(280%, 0, 0) skewX(-12deg); }
+}
+.desk-wifi-caption {
+  margin-top: calc(var(--vh, 1vh) * 3);
+  text-align: center;
+  font-size: calc(var(--vh, 1vh) * 2.6);
+  line-height: 1.5;
+  color: rgba(255, 246, 225, 0.75);
+  letter-spacing: 0.04em;
+}
+.desk-wifi-caption b {
+  display: block;
+  font-weight: 700;
+  font-size: calc(var(--vh, 1vh) * 3.2);
+  color: #fff6e3;
+}
+.desk-wifi-empty {
+  font-size: calc(var(--vh, 1vh) * 2.8);
+  color: rgba(255, 246, 225, 0.75);
+}
+
+/* the remote's Wi-Fi form */
+.desk-field { display: block; font-size: 13px; color: #8fb4bd; margin: 0 0 14px; }
+.desk-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #fff6e3;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+.desk-field input:focus { outline: none; border-color: #fff0cc; }
+.desk-wifi-form .desk-set-row { margin-bottom: 8px; }
+
+/* ---- liquid glass: settings on the iPad, and the remote page ----
+   Frosted panels over the wallpaper (blur and a little extra colour from
+   behind), a bright rim along the top edge, and
+   the picked pill lit like a bead of warm light. Hand-written for Safari 12:
+   -webkit-backdrop-filter works there; the SVG refraction some glass demos use
+   doesn't, and would be too heavy for the old iPad anyway. While settings is
+   open the wallpaper is paused (desk.js), so the blur has a still picture to
+   work on. Where a browser has no backdrop blur, the panels are simply darker */
+.desk-settings {
+  background: -webkit-radial-gradient(30% 20%, ellipse, rgba(13, 77, 102, 0.18), rgba(10, 12, 14, 0.5));
+  background: radial-gradient(ellipse at 30% 20%, rgba(13, 77, 102, 0.18), rgba(10, 12, 14, 0.5));
+}
+.desk-card,
+.desk-glass {
+  position: relative;
+  background: -webkit-linear-gradient(315deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 55%, rgba(255, 240, 204, 0.08));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 55%, rgba(255, 240, 204, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3.2vmin;
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 3vmin rgba(255, 240, 204, 0.06),
+    0 1.6vmin 5vmin rgba(0, 0, 0, 0.35);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .desk-card,
+  .desk-glass { background: rgba(18, 30, 36, 0.88); }
+}
+.desk-card-title {
+  font-weight: 700;
+  font-size: 2vmin;
+  color: #fff0cc;
+  letter-spacing: 0.16em;
+}
+#settings .desk-set-label,
+.desk-remote .desk-set-label,
+.desk-remote .desk-photo-note,
+.desk-field {
+  color: rgba(240, 248, 250, 0.72);
+}
+/* a pill track: a darker groove cut into the glass */
+.desk-seg {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.desk-seg .desk-choice {
+  color: rgba(255, 255, 255, 0.82);
+  -webkit-transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+/* the picked one: a bead of warm light, lit from above */
+.desk-seg .desk-choice.is-on,
+.desk-choice.is-on {
+  color: #08303f;
+  border-color: rgba(255, 255, 255, 0.9);
+  background: -webkit-linear-gradient(top, #fffaf0, #ffe3b8);
+  background: linear-gradient(180deg, #fffaf0, #ffe3b8);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(200, 140, 70, 0.35),
+    0 0.4vmin 1.2vmin rgba(0, 0, 0, 0.3);
+}
+/* a plain button: a small glass pill */
+.desk-choice {
+  color: #f3f8f9;
+  background: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 99px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0.3vmin 1vmin rgba(0, 0, 0, 0.2);
+}
+.desk-seg .desk-choice:not(.is-on) { background: transparent; box-shadow: none; }
+.desk-choice:active { background: rgba(255, 240, 204, 0.3); }
+@media (hover: hover) {
+  .desk-choice:not(.is-on):hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.4); }
+}
+.desk-choice:not(.is-on):active { background: rgba(255, 240, 204, 0.3); -webkit-transform: scale(0.97); transform: scale(0.97); }
+.desk-choice.is-sent { background: rgba(140, 230, 170, 0.28); border-color: rgba(170, 240, 190, 0.6); color: #eafff0; }
+#settings .desk-head { color: #fff6e3; }
+.desk-close { padding: 1.1vmin 2.6vmin; }
+
+/* the remote: a still shimmer-coloured backdrop for its glass to sit on */
+body.desk-remote {
+  background-color: #062a36;
+  background-image:
+    -webkit-radial-gradient(15% 10%, circle, rgba(255, 240, 204, 0.22), rgba(255, 240, 204, 0) 40%),
+    -webkit-radial-gradient(85% 35%, circle, rgba(40, 140, 170, 0.45), rgba(40, 140, 170, 0) 45%),
+    -webkit-radial-gradient(30% 80%, circle, rgba(255, 200, 150, 0.16), rgba(255, 200, 150, 0) 45%),
+    -webkit-linear-gradient(top, #0d4d66, #062a36 60%, #041c25);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 240, 204, 0.22), rgba(255, 240, 204, 0) 40%),
+    radial-gradient(circle at 85% 35%, rgba(40, 140, 170, 0.45), rgba(40, 140, 170, 0) 45%),
+    radial-gradient(circle at 30% 80%, rgba(255, 200, 150, 0.16), rgba(255, 200, 150, 0) 45%),
+    linear-gradient(180deg, #0d4d66, #062a36 60%, #041c25);
+  background-attachment: fixed;
+}
+.desk-remote .desk-card { border-radius: 22px; }
+.desk-remote .desk-card-title { font-size: 13px; text-transform: uppercase; }
+.desk-remote-card { margin: 0 0 20px; padding: 20px 20px 10px; }
+.desk-remote h2.desk-set-label { color: #fff0cc; margin: 8px 0 12px; }
+.desk-remote .desk-choice { border-radius: 99px; }
+.desk-remote .desk-seg .desk-choice.is-on,
+.desk-remote .desk-choice.is-on { box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(200, 140, 70, 0.35), 0 3px 8px rgba(0, 0, 0, 0.3); }
+.desk-field input {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.desk-field input:focus { border-color: rgba(255, 240, 204, 0.8); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 214, 150, 0.35); }
+
+/* "fit to frame" (desk.js orient): the page sits inside the mat's cutout. The
+   wallpaper and dim reach out under the mat; photos are cropped to the cutout,
+   portrait ones leaning up so faces stay in; screens that are off to the side
+   stay hidden instead of peeking into the strips */
+body.is-framed { overflow: visible; }
+.is-framed .desk-wall,
+.is-framed .desk-dim {
+  top: calc(var(--ft) * -1);
+  left: calc(var(--fl) * -1);
+  right: auto;
+  bottom: auto;
+  width: calc(100% + var(--fl) + var(--fr));
+  height: calc(100% + var(--ft) + var(--fb));
+}
+.is-framed .desk-photo,
+.is-framed .desk-photo.is-tall {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.is-framed .desk-from-right,
+.is-framed .desk-from-below,
+.is-framed .desk-from-above { opacity: 0; }
+.is-framed.on-next #next,
+.is-framed.on-music #music,
+.is-framed.on-timer #timer-screen,
+.is-framed.on-wifi #wifi-screen { opacity: 1; }
+
+/* a faint guide line at the cutout's edge, above the settings overlay: shows
+   while settings is open and briefly after a change from the remote (desk.js tick) */
+.desk-frame-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-sizing: border-box;
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-transition: opacity 0.8s;
+  transition: opacity 0.8s;
+}
+.frame-show .desk-frame-line { opacity: 1; }
+
+/* ---- settings, redesigned ----
+   On the iPad: one frosted sheet, the sections listed down its left (across
+   the top when the page stands tall), and the open section's settings in rows:
+   the name on the left, the control on the right. Sized in vmin so it reads
+   the same either way up; touch targets stay near 44 px on the iPad. The
+   remote shows the same rows, every section as its own card. Plain system
+   sans for the controls (the prompt keeps its mono). Safari 12: no flex gap,
+   so spacing is margins. */
+#settings .desk-inner { padding: 3vmin 3.4vmin; }
+#settings .desk-head {
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 2.2vmin;
+  font-size: 2.4vmin;
+}
+.set-head-btns { margin-left: auto; white-space: nowrap; }
+.set-head-btns .desk-choice,
+.can-full .set-head-btns .desk-choice {
+  margin: 0 0 0 1.2vmin;
+  padding: 1.3vmin 2.6vmin;
+  font-size: 2.3vmin;
+}
+#settings .desk-choice,
+.set-sheet,
+.set-cards,
+body.desk-remote {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.desk-remote .desk-prompt,
+.desk-remote .desk-timer-big { font-family: "JetBrains Mono", Menlo, monospace; }
+
+#setbox.set-sheet {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 2.8vmin;
+}
+.set-rail {
+  -webkit-flex: none;
+  flex: none;
+  width: 25vmin;
+  box-sizing: border-box;
+  padding: 1.6vmin;
+  background: rgba(0, 0, 0, 0.2);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.set-tab {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 0.6vmin;
+  padding: 1.7vmin 2vmin;
+  border: 0;
+  border-radius: 1.6vmin;
+  background: transparent;
+  color: rgba(244, 249, 250, 0.74);
+  font: inherit;
+  font-size: 2.5vmin;
+  text-align: left;
+  -webkit-appearance: none;
+  cursor: pointer;
+  -webkit-transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s;
+}
+.set-tab:active { background: rgba(255, 255, 255, 0.1); }
+.set-tab.is-on {
+  color: #08303f;
+  font-weight: 600;
+  background: -webkit-linear-gradient(top, #fffaf0, #ffe3b8);
+  background: linear-gradient(180deg, #fffaf0, #ffe3b8);
+}
+.set-pane {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2.2vmin 3.4vmin 2.4vmin;
+}
+.set-pane-title {
+  margin: 0 0 0.6vmin;
+  font-size: 3.4vmin;
+  font-weight: 600;
+  color: #fff6e3;
+  letter-spacing: -0.01em;
+}
+
+/* a setting's row */
+.set-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  padding: 1.7vmin 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.set-pane-title + .set-row,
+.desk-card-title + .set-row { border-top: 0; }
+.set-text {
+  -webkit-flex: 1 1 18vmin;
+  flex: 1 1 18vmin;
+  min-width: 0;
+  margin: 0.4vmin 2.4vmin 0.4vmin 0;
+}
+.set-label { font-size: 2.5vmin; color: #f4f9fa; line-height: 1.25; }
+.set-note { font-size: 1.95vmin; color: rgba(236, 245, 247, 0.62); line-height: 1.3; margin-top: 0.3vmin; }
+.set-ctl { -webkit-flex: none; flex: none; max-width: 100%; }
+.set-row.is-wide { display: block; }
+.set-row.is-wide .set-text { margin-right: 0; }
+.set-row.is-wide .set-ctl { margin-top: 1.3vmin; }
+
+/* pills, chips and steppers inside the sheet */
+.set-sheet .desk-seg .desk-choice {
+  font-size: 2.3vmin;
+  padding: 1.3vmin 2.1vmin;
+}
+.set-chips { margin-bottom: -1.1vmin; }
+.set-chips .desk-choice,
+.set-sheet .set-chips .desk-choice {
+  margin: 0 1.1vmin 1.1vmin 0;
+  padding: 1.3vmin 2.2vmin;
+  font-size: 2.3vmin;
+  border-radius: 99px;
+}
+.set-step { white-space: nowrap; }
+.set-step .desk-choice {
+  margin: 0 0 0 0.9vmin;
+  min-width: 6vmin;
+  padding: 1.3vmin 1.6vmin;
+  font-size: 2.3vmin;
+}
+.set-step .desk-choice:first-child { margin-left: 0; }
+.set-value {
+  display: inline-block;
+  min-width: 10vmin;
+  margin-left: 0.9vmin;
+  text-align: center;
+  font-size: 2.6vmin;
+  font-weight: 600;
+  color: #fff6e3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* an on/off switch */
+.set-switch {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: 9vmin;
+  height: 5.2vmin;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  -webkit-appearance: none;
+  cursor: pointer;
+  -webkit-transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s;
+}
+.set-switch i {
+  position: absolute;
+  top: 0.5vmin;
+  left: 0.5vmin;
+  width: 4vmin;
+  height: 4vmin;
+  border-radius: 50%;
+  background: #f4f9fa;
+  box-shadow: 0 0.3vmin 0.8vmin rgba(0, 0, 0, 0.35);
+  -webkit-transition: -webkit-transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.22s;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.22s;
+}
+.set-switch.is-on {
+  border-color: #ffe3b8;
+  background: -webkit-linear-gradient(top, #fffaf0, #ffe3b8);
+  background: linear-gradient(180deg, #fffaf0, #ffe3b8);
+}
+.set-switch.is-on i {
+  background: #08303f;
+  -webkit-transform: translateX(3.7vmin);
+  transform: translateX(3.7vmin);
+}
+
+/* the screens, left to right */
+.set-screens {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2vmin;
+  background: rgba(0, 0, 0, 0.18);
+}
+.set-screen {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 1.1vmin 1.6vmin;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.set-screen:first-child { border-top: 0; }
+.set-screen-at {
+  -webkit-flex: none;
+  flex: none;
+  width: 4vmin;
+  height: 4vmin;
+  line-height: 4vmin;
+  margin-right: 1.8vmin;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 2vmin;
+  font-weight: 700;
+  color: #fff0cc;
+  background: rgba(255, 240, 204, 0.16);
+}
+.set-screen-name { -webkit-flex: 1; flex: 1; font-size: 2.5vmin; color: #f4f9fa; }
+.set-screen.is-off .set-screen-name,
+.set-screen.is-off .set-screen-at { color: rgba(236, 245, 247, 0.45); background: transparent; }
+.set-screen-moves { white-space: nowrap; }
+.set-icon,
+.set-sheet .set-icon {
+  width: 5.6vmin;
+  height: 5.6vmin;
+  margin: 0 0 0 0.8vmin;
+  padding: 0;
+  vertical-align: middle;
+}
+.set-icon svg { display: block; width: 2.4vmin; height: 2.4vmin; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.set-icon:disabled { opacity: 0.28; cursor: default; }
+.set-screen-sw { -webkit-flex: none; flex: none; width: 9vmin; margin-left: 2vmin; text-align: right; }
+
+/* the page standing tall: the sections go across the top and scroll sideways */
+.is-tall-page #setbox.set-sheet { -webkit-flex-direction: column; flex-direction: column; }
+.is-tall-page .set-rail {
+  width: auto;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.2vmin;
+}
+.is-tall-page .set-tab { display: inline-block; width: auto; margin: 0 0.6vmin 0 0; }
+
+/* keyboard focus, for the PC (Safari 12 skips this rule on its own) */
+.set-tab:focus-visible,
+.set-switch:focus-visible,
+.desk-choice:focus-visible,
+.remote-nav a:focus-visible { outline: 2px solid #ffe3b8; outline-offset: 2px; }
+
+/* ---- the remote, laid out ---- */
+.desk-remote .desk-inner { max-width: 1120px; }
+.remote-nav {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 5px;
+  border-radius: 99px;
+  background: rgba(4, 28, 37, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.remote-nav a {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 99px;
+  color: rgba(244, 249, 250, 0.8);
+  text-decoration: none;
+  font-size: 14px;
+}
+.remote-nav a:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+html.desk-remote-html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+.remote-now { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-gap: 20px; -webkit-align-items: start; align-items: start; }
+.remote-now .desk-remote-card { margin: 0; }
+@media (max-width: 960px) { .remote-now { grid-template-columns: 1fr; } }
+.remote-h { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #fff0cc; margin: 34px 0 14px; }
+.set-reload { margin-top: 12px; }
+.desk-remote .set-reload { margin: 12px 0 0; }
+
+.set-cards { max-width: 720px; }
+.set-card,
+.desk-remote .set-card {
+  display: inline-block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 18px 22px 8px;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+}
+.desk-remote .set-row { padding: 12px 0; }
+.desk-remote .set-text { -webkit-flex-basis: 150px; flex-basis: 150px; margin: 2px 16px 2px 0; }
+.desk-remote .set-label { font-size: 15px; }
+.desk-remote .set-note { font-size: 13px; margin-top: 2px; }
+.desk-remote .set-row.is-wide .set-ctl { margin-top: 10px; }
+.desk-remote .set-chips { margin-bottom: -8px; }
+.desk-remote .set-chips .desk-choice { margin: 0 8px 8px 0; padding: 8px 14px; font-size: 14px; }
+.desk-remote .set-step .desk-choice { margin: 0 0 0 6px; min-width: 40px; padding: 8px 12px; font-size: 14px; }
+.desk-remote .set-step .desk-choice:first-child { margin-left: 0; }
+.desk-remote .set-value { min-width: 64px; margin-left: 6px; font-size: 15px; }
+.desk-remote .set-switch { width: 48px; height: 28px; }
+.desk-remote .set-switch i { top: 2px; left: 2px; width: 22px; height: 22px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.desk-remote .set-switch.is-on i { -webkit-transform: translateX(20px); transform: translateX(20px); }
+.desk-remote .set-screens { border-radius: 12px; }
+.desk-remote .set-screen { padding: 8px 12px; }
+.desk-remote .set-screen-at { width: 24px; height: 24px; line-height: 24px; margin-right: 12px; font-size: 12px; }
+.desk-remote .set-screen-name { font-size: 15px; }
+.desk-remote .set-icon { width: 34px; height: 34px; margin: 0 0 0 6px; padding: 0; }
+.desk-remote .set-icon svg { width: 14px; height: 14px; }
+.desk-remote .set-screen-sw { width: 48px; margin-left: 14px; }
+.set-card .desk-card-title,
+.desk-remote .set-card .desk-card-title { margin: 0 0 4px; }
+/* a row that waits on another setting: greyed out, not hidden, so nothing moves */
+.set-row.is-dim { opacity: 0.32; pointer-events: none; }
+.set-row { -webkit-transition: opacity 0.2s; transition: opacity 0.2s; }
+/* one column on the iPad too: the sections as a row of tabs along the top
+   (they scroll sideways if they don't fit), the open one's settings under them */
+#setbox.set-sheet { -webkit-flex-direction: column; flex-direction: column; }
+.set-rail {
+  width: auto;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.2vmin;
+}
+.set-tab { display: inline-block; width: auto; margin: 0 0.6vmin 0 0; }
+.set-pane { padding: 1.6vmin 3vmin 2.4vmin; }
+.set-pane-title { display: none; }
+.set-pane .set-row:first-child { border-top: 0; }
+/* the two scrolling boxes, sized so iOS 12 scrolls them with a finger: the
+   section's settings take the height left under the tabs */
+.set-rail { -webkit-flex: none; flex: none; -webkit-overflow-scrolling: touch; }
+.set-pane {
+  -webkit-flex: 1 1 0;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* a small note when this iPad can't reach the internet: above the dim */
+.desk-net {
+  position: absolute;
+  top: calc(var(--vh, 1vh) * 6);
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 1vmin 2.4vmin;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffd98a;
+  font-size: 2.2vmin;
+  white-space: nowrap;
+  pointer-events: none;
+}

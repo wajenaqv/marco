@@ -1,0 +1,12 @@
+# The desk page and its remote: always check for a newer page, so a new
+# release shows on the next open (the JS and CSS have hashed names and can cache)
+/desk
+  Cache-Control: no-cache
+/desk/
+  Cache-Control: no-cache
+/desk/index.html
+  Cache-Control: no-cache
+/desk/remote
+  Cache-Control: no-cache
+/desk/remote.html
+  Cache-Control: no-cache

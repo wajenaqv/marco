@@ -1,0 +1,35 @@
+// Cloudflare deploy config. `bun run build` puts the pages in dist/, which
+// Cloudflare serves as static files. Only /api/* runs the Worker in
+// worker/index.js (the desk's dates, settings, photos, Wi-Fi, weather and
+// Spotify). See README.md for setup.
+{
+  "name": "marco",
+  "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Only these paths run the Worker; all other URLs are plain static files
+    "run_worker_first": ["/api/*"]
+  },
+  // The desk's private store (worker/desk.sql): the dates, the keys' hashes,
+  // the settings, photos and Wi-Fi. Make your own with
+  //   bunx wrangler d1 create desk
+  // and paste the id it prints here.
+  "d1_databases": [
+    {
+      "binding": "DESK",
+      "database_name": "desk",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  // Where the weather comes from (Open-Meteo, free, no key). Your city's
+  // latitude and longitude, and its time zone name (or "auto").
+  "vars": {
+    "WEATHER_LAT": "51.5072",
+    "WEATHER_LON": "-0.1276",
+    "WEATHER_TZ": "auto"
+  }
+  // Spotify (optional) uses secrets, never this file:
+  //   bunx wrangler secret put SPOTIFY_CLIENT_ID   (and _SECRET, _REFRESH_TOKEN)
+}

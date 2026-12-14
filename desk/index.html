@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <title>desk</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000000" />
+    <!-- Added to the iPad's home screen it opens full screen, with no Safari bars -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="desk" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="desk">
+    <!-- The iPad desk display (old iPad Air, iOS 12 / Safari 12).
+         Left and right: home, up next, photos. Swipe up for the timer, down
+         for wifi, and press and hold anywhere for settings. In order here:
+           1. home: the wallpaper (shimmer unless changed; it stays put, no
+              rotating), with the clock (AfterGlow's styles, or big in the middle), the
+              timer and what's playing on Spotify
+           2. up next: the coming birthdays, anniversaries and plans, from
+              /api/desk (worker/index.js), which needs the secret key that only
+              the iPad's link holds. The page itself holds no dates.
+           3. photos: a slow slideshow of the photos sent from the remote,
+              with the clock
+           4. the timer (swipe up)
+           5. wifi (swipe down): a QR code guests scan to join the home Wi-Fi (the details
+              come from /api/desk/wifi with the key, never from this page)
+           6. settings (press and hold): wallpaper, clock, big clock, now playing, dim, night
+              screen (kept on the iPad; the remote page, remote.html, can change
+              them from a PC)
+         src/desk/desk.js. Options: ?key= (or #key=), ?demo (sample data from
+         ./demo.json, preview only) and ?tint= ?font= ?dpr= ?fps= ?render=,
+         passed on to the wallpaper. -->
+    <iframe id="wall" class="desk-wall" title="wallpaper" aria-hidden="true" tabindex="-1"></iframe>
+
+    <!-- the photos screen: two layers, so each photo fades in over the last -->
+    <img class="desk-photo" id="photo-a" alt="" />
+    <img class="desk-photo" id="photo-b" alt="" />
+    <div class="desk-photos-empty" id="photos-empty">no photos yet: add some on the remote page</div>
+
+    <!-- dim background: darkens only the wallpaper or photos, under the clock -->
+    <div class="desk-dim" id="bgdim"></div>
+
+    <div class="desk-corner" id="corner">
+      <div class="desk-clock" id="clockbox">
+        <div class="desk-time" id="time"></div>
+        <div class="desk-day" id="day"></div>
+        <div class="desk-weather" id="weather" style="display: none"></div>
+        <div class="desk-soon" id="soon" style="display: none"></div>
+      </div>
+      <div class="desk-timer" id="timer"></div>
+      <div class="desk-np" id="np">
+        <img class="desk-art" id="art" alt="" />
+        <canvas class="desk-art desk-art-ascii" id="art-ascii" style="display: none"></canvas>
+        <div class="desk-np-text">
+          <div class="desk-np-label">now playing</div>
+          <div class="desk-np-title" id="np-title"></div>
+          <div class="desk-np-artist" id="np-artist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- a tap on home or photos fades this in over the page for a few seconds
+         (nothing underneath moves): play, pause and skip, and the song, which
+         opens the music screen -->
+    <div class="desk-pop" id="np-pop">
+      <button type="button" class="desk-pop-song" id="pop-song" aria-label="open the music screen">
+        <span class="desk-np-label" id="pop-label">spotify</span>
+        <span class="desk-pop-title" id="pop-title">nothing playing</span>
+        <span class="desk-pop-artist" id="pop-artist"></span>
+      </button>
+      <div class="desk-np-ctl" id="np-ctl">
+        <button type="button" data-act="previous" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z" /></svg></button>
+        <button type="button" data-act="toggle" aria-label="play or pause"><svg viewBox="0 0 24 24"><path class="desk-toggle-icon" d="M7 4.5v15L19.5 12z" /></svg></button>
+        <button type="button" data-act="next" aria-label="next"><svg viewBox="0 0 24 24"><path d="M4 5v14l10.5-7zM15.6 5H18v14h-2.4z" /></svg></button>
+      </div>
+      <div class="desk-np-note" id="pop-note"></div>
+    </div>
+
+    <!-- dim and the night screen: black over the wallpaper and clock -->
+    <div class="desk-dim" id="dim"></div>
+    <div class="desk-net" id="net" style="display: none">this iPad can't reach the internet</div>
+    <div class="desk-frame-line" id="frame-line" aria-hidden="true"></div>
+
+    <section id="next" class="desk-panel desk-from-right" aria-label="up next">
+      <div class="desk-inner">
+        <div class="desk-head">
+          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">upcoming</span></span>
+          <span class="desk-today" id="today"></span>
+        </div>
+        <ol class="desk-list" id="list"></ol>
+        <p class="desk-status" id="status"></p>
+      </div>
+    </section>
+
+    <!-- the music screen: what's on Spotify, big, with its progress and big
+         play, pause and skip. In the swipe row when the layout has it -->
+    <section id="music" class="desk-panel desk-from-right" aria-label="music">
+      <div class="desk-music" id="music-box">
+        <div class="desk-music-art is-wait" id="m-art">
+          <img class="desk-music-cover" id="m-cover" alt="" />
+          <canvas class="desk-music-cover desk-art-ascii" id="m-ascii"></canvas>
+        </div>
+        <div class="desk-music-info">
+          <div class="desk-np-label" id="m-label">spotify</div>
+          <div class="desk-music-title" id="m-title">nothing playing</div>
+          <div class="desk-music-artist" id="m-artist"></div>
+          <div class="desk-music-bar"><i id="m-bar"></i></div>
+          <div class="desk-music-times"><span id="m-at"></span><span id="m-len"></span></div>
+          <div class="desk-np-ctl desk-music-ctl" id="m-ctl">
+            <button type="button" data-act="previous" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z" /></svg></button>
+            <button type="button" data-act="toggle" aria-label="play or pause"><svg viewBox="0 0 24 24"><path class="desk-toggle-icon" d="M7 4.5v15L19.5 12z" /></svg></button>
+            <button type="button" data-act="next" aria-label="next"><svg viewBox="0 0 24 24"><path d="M4 5v14l10.5-7zM15.6 5H18v14h-2.4z" /></svg></button>
+          </div>
+          <div class="desk-np-note" id="m-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="timer-screen" class="desk-panel desk-from-below" aria-label="timer">
+      <div class="desk-inner">
+        <div class="desk-head">
+          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">timer</span></span>
+        </div>
+        <div id="timerbox"></div>
+      </div>
+    </section>
+
+    <section id="wifi-screen" class="desk-panel desk-from-above" aria-label="wifi">
+      <div class="desk-inner desk-wifi-inner">
+        <div class="desk-head">
+          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">wifi</span></span>
+        </div>
+        <!-- QR codes that join the home Wi-Fi and, while one is on, a Spotify
+             Jam. Their details come from /api/desk/wifi and /api/desk/jam with
+             the iPad's key; none are in this page -->
+        <div class="desk-wifi" id="wifibox">
+          <div class="desk-code" id="wifi-card">
+            <div class="desk-qr" id="qr">
+              <canvas id="qr-canvas"></canvas>
+              <div class="desk-qr-shine"></div>
+            </div>
+            <div class="desk-wifi-caption" id="wifi-caption"></div>
+          </div>
+          <div class="desk-code" id="jam-card" style="display: none">
+            <div class="desk-qr" id="jam-qr">
+              <canvas id="jam-canvas"></canvas>
+              <div class="desk-qr-shine"></div>
+            </div>
+            <div class="desk-wifi-caption" id="jam-caption">scan to join the jam</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="desk-panel desk-settings" aria-label="settings">
+      <div class="desk-inner">
+        <div class="desk-head">
+          <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">settings</span></span>
+          <!-- hides the iPad's top bar (time, battery): shown only where the browser can -->
+          <span class="set-head-btns">
+            <button type="button" class="desk-choice desk-full" id="full-btn" style="display: none">fullscreen</button>
+            <button type="button" class="desk-choice" id="reload-btn">reload</button>
+            <button type="button" class="desk-choice is-on desk-close" id="settings-close">done</button>
+          </span>
+        </div>
+        <div class="desk-np-note desk-full-note" id="full-note" style="display: none"></div>
+        <div id="setbox"></div>
+        <!-- in the preview only: the remote page, to try from the same browser -->
+        <a class="desk-choice desk-remote-link" id="remote-link" href="remote.html" style="display: none">open the remote page</a>
+      </div>
+    </section>
+
+    <!-- after fullscreen closes (or the page reloads), a tap anywhere goes back to it -->
+    <div class="desk-full-hint" id="full-hint">tap to go fullscreen</div>
+    <div class="desk-dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <!-- Safety net, in plain old JavaScript so iOS 12 always runs it: the iPad
+         sits taped in its frame, so if the page's main script ever stops
+         (its heartbeat, window.deskBeat, is missing or a minute old), this
+         still reloads the page when a new release is out or the remote's
+         "reload the iPad" is pressed. While the main script runs, it does
+         both itself and this stays quiet. -->
+    <script>
+      (function () {
+        var BUILD = "__DESK_BUILD_ID__";
+        var key = "", reloadSeen = null;
+        try {
+          var m = /[?&#]key=([^&#]+)/.exec(location.search + location.hash);
+          key = m ? decodeURIComponent(m[1]) : localStorage.getItem("desk-key") || "";
+        } catch (e) {}
+        function get(url, done) {
+          var x = new XMLHttpRequest();
+          x.open("GET", url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now());
+          if (key && url.indexOf("/api/") === 0) x.setRequestHeader("x-desk-key", key);
+          x.onload = function () {
+            if (x.status !== 200) return;
+            try {
+              done(JSON.parse(x.responseText));
+            } catch (e) {}
+          };
+          x.send();
+        }
+        setInterval(function () {
+          // the host page (src/desk/host.js) never reloads: only the desk inside it
+          if (window.deskHost) return;
+          if (window.deskBeat && Date.now() - window.deskBeat < 60000) return;
+          get("/desk/version.json", function (d) {
+            if (d && d.build && String(d.build) !== BUILD) location.reload();
+          });
+          if (key) get("/api/desk/state", function (d) {
+            var at = d && d.settings && d.settings.reloadAt;
+            if (typeof at !== "number") return;
+            if (reloadSeen !== null && at > reloadSeen) location.reload();
+            reloadSeen = at;
+          });
+        }, 60000);
+      })();
+    </script>
+    <script type="module" src="/src/desk/boot.js"></script>
+  </body>
+</html>

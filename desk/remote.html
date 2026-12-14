@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" class="desk-remote-html">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>desk remote</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="desk-remote">
+    <!-- The remote for the iPad desk display (desk/index.html), for a PC:
+         changes what the iPad shows. Needs its own secret, the control key, in
+         the link as #key= (after the #, so it never reaches a server log). It
+         saves to /api/desk/state (worker/index.js); the iPad asks there every
+         5 seconds. The Wi-Fi for the QR code goes to /api/desk/wifi, a Spotify Jam's link to /api/desk/jam, and play, pause and skip to /api/desk/player. Photos for photo mode are made smaller here, in the
+         browser, then sent to /api/desk/photos. src/desk/remote.js. -->
+    <main class="desk-inner">
+      <div class="desk-head">
+        <span class="desk-prompt">you@desk:~$ <span class="desk-cmd">remote</span></span>
+        <span class="desk-today" id="status"></span>
+      </div>
+      <!-- in the preview only: back to the iPad page, in the same frame -->
+      <a class="desk-choice desk-remote-link" id="ipad-link" href="index.html" style="display: none">back to the iPad page</a>
+      <nav class="remote-nav" aria-label="parts of this page">
+        <a href="#now">now</a><a href="#settings">settings</a><a href="#dates">dates</a><a href="#photos">photos</a><a href="#wifi">wifi</a>
+      </nav>
+      <div class="remote-now" id="now">
+      <section class="desk-card desk-remote-card">
+        <h2 class="desk-card-title">screen on the iPad</h2>
+        <div id="viewbox"></div>
+      </section>
+      <section class="desk-card desk-remote-card">
+        <h2 class="desk-card-title">spotify</h2>
+        <!-- what's playing, with play, pause and skip (/api/desk/player) -->
+        <p class="desk-photo-note" id="sp-now"></p>
+        <div class="desk-seg" id="sp-ctl">
+          <button type="button" class="desk-choice" data-act="previous">previous</button>
+          <button type="button" class="desk-choice" data-act="toggle" id="sp-toggle">play</button>
+          <button type="button" class="desk-choice" data-act="next">next</button>
+        </div>
+        <span class="desk-photo-say" id="sp-say"></span>
+      </section>
+      <section class="desk-card desk-remote-card">
+        <h2 class="desk-card-title">timer</h2>
+        <div id="timerbox"></div>
+      </section>
+      </div>
+      <h2 class="remote-h" id="settings">settings</h2>
+      <div id="setbox"></div>
+      <h2 class="remote-h">more</h2>
+      <section class="desk-card desk-remote-card" id="dates">
+        <h2 class="desk-card-title">dates</h2>
+        <!-- birthdays, anniversaries and other dates, in the desk database
+             (/api/desk/items with the control key) -->
+        <p class="desk-photo-note" id="dates-note"></p>
+        <form class="desk-wifi-form" id="date-form" autocomplete="off">
+          <label class="desk-field">name <input type="text" id="date-title" maxlength="80" /></label>
+          <div class="desk-set-row">
+            <div class="desk-set-label">kind</div>
+            <div class="desk-seg" id="date-kind"></div>
+          </div>
+          <div class="desk-set-row">
+            <div class="desk-set-label">repeats</div>
+            <div class="desk-seg" id="date-repeat"></div>
+          </div>
+          <label class="desk-field">date <input type="date" id="date-day" /></label>
+          <label class="desk-field" id="date-end-field">last day, for something over several days (optional) <input type="date" id="date-end" /></label>
+          <button type="submit" class="desk-choice is-on" id="date-save">add</button>
+          <button type="button" class="desk-choice" id="date-cancel">cancel</button>
+          <span class="desk-photo-say" id="date-say"></span>
+        </form>
+        <ul class="desk-dates" id="date-list"></ul>
+      </section>
+      <section class="desk-card desk-remote-card" id="photos">
+        <h2 class="desk-card-title">photos</h2>
+        <p class="desk-photo-note" id="photo-note"></p>
+        <div class="desk-photo-meter"><i id="photo-meter"></i></div>
+        <label class="desk-choice desk-upload">
+          add photos
+          <input type="file" id="photo-input" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
+        </label>
+        <span class="desk-photo-say" id="photo-say"></span>
+        <div class="desk-pics" id="thumbs"></div>
+      </section>
+      <section class="desk-card desk-remote-card" id="wifi">
+        <h2 class="desk-card-title">wifi</h2>
+        <!-- the home Wi-Fi, for the QR code on the iPad's wifi screen. Saved in
+             the desk database; the password is never shown here again -->
+        <form class="desk-wifi-form" id="wifi-form" autocomplete="off">
+          <p class="desk-photo-note" id="wifi-note"></p>
+          <label class="desk-field">network name <input type="text" id="wifi-ssid" maxlength="32" spellcheck="false" autocapitalize="off" /></label>
+          <label class="desk-field">password <input type="password" id="wifi-pass" maxlength="63" autocomplete="new-password" /></label>
+          <div class="desk-set-row">
+            <div class="desk-set-label">security</div>
+            <div class="desk-seg" id="wifi-sec"></div>
+          </div>
+          <button type="submit" class="desk-choice is-on">save</button>
+          <button type="button" class="desk-choice" id="wifi-forget">forget it</button>
+          <span class="desk-photo-say" id="wifi-say"></span>
+        </form>
+      </section>
+      <section class="desk-card desk-remote-card">
+        <h2 class="desk-card-title">spotify jam</h2>
+        <!-- a Jam's invite link (Spotify on the phone: start a Jam, Share, copy
+             link), for a QR code beside the Wi-Fi's on the iPad. It goes by
+             itself after 6 hours -->
+        <form class="desk-wifi-form" id="jam-form" autocomplete="off">
+          <p class="desk-photo-note" id="jam-note"></p>
+          <label class="desk-field">invite link <input type="url" id="jam-link" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="https://spotify.link/..." /></label>
+          <button type="submit" class="desk-choice is-on">show it</button>
+          <button type="button" class="desk-choice" id="jam-clear">clear it</button>
+          <span class="desk-photo-say" id="jam-say"></span>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="/src/desk/remote.js"></script>
+  </body>
+</html>
