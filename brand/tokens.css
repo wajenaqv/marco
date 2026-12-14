@@ -1,14 +1,30 @@
-/* Marco brand tokens: Spritz colours, Mezzogiorno type.
-   Plain CSS variables, safe on Safari 12. */
+/* Marco brand tokens: Amalfi Spritz colours, Playfair Display + JetBrains Mono.
+   See BRAND.md for how to use them. */
 :root {
-  --marco-cielo: #cfe6f5;   /* sky: light backgrounds */
-  --marco-mare: #7fb0dc;    /* sea: links, quiet accents */
-  --marco-aperol: #f46a2d;  /* the one loud colour: buttons, active states */
-  --marco-pesca: #ffd2a6;   /* peach: highlights, selected chips */
-  --marco-crema: #fff7ee;   /* paper: text on dark, light cards */
-  --marco-indaco: #1f2358;  /* indigo: text on light, dark panels */
-  --marco-muted: #4b5480;   /* secondary text on light */
+  /* light and surfaces */
+  --marco-cielo: #cfe6f5;      /* sky: page backgrounds */
+  --marco-sabbia: #f0e1c4;     /* sand: warm surfaces, the bottom of the page */
+  --marco-crema: #fff7ee;      /* paper: cards, text on dark */
+  /* text */
+  --marco-indaco: #1f2358;     /* indigo: main text on light */
+  --marco-muted: #4b5480;      /* secondary text on light */
+  /* the UI accent: blue only */
+  --marco-blu: #3f7fc4;        /* chosen edges, glows, focus rings, progress bars */
+  --marco-blu-ink: #2a5a9a;    /* blue small text on light */
+  --marco-mare-fondo: #2f5f96; /* deep sea: main buttons, card titles */
+  --marco-mare: #7fb0dc;       /* sea: quiet accents, background light */
+  /* Amalfi pastels: card tints and backgrounds */
+  --marco-limone: #f6e6a0;     /* lemons */
+  --marco-salvia: #cfe0c2;     /* lemon leaves */
+  /* background only, never on a control */
+  --marco-aperol: #f46a2d;     /* the logo's shutters and a faint glow in the background */
+  --marco-pesca: #ffd2a6;      /* peach glow */
+  --marco-terracotta: #d98a64; /* roof tiles glow */
 
-  --marco-serif-display: "Playfair Display", Georgia, "Times New Roman", serif;
-  --marco-serif-text: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --marco-display: "Playfair Display", Georgia, "Times New Roman", serif; /* headings, wordmark, clock */
+  --marco-text: "JetBrains Mono", Menlo, monospace; /* everything else */
+
+  /* film grain, tiled (also grain.svg and grain-light.svg) */
+  --marco-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 0 0.34 1.1 0 0 0 -0.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --marco-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.93 1.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
