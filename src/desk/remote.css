@@ -1,7 +1,8 @@
 /* Marco remote: calm and light. Off-white page, white cards with a thin
    line on a warm sand page, indigo text, and one blue for what's chosen and
-   the main action. Playfair Display for titles, the system's own sans-serif
-   for text (nothing to download), JetBrains Mono for numbers and times. No blur, blend layers or fixed backgrounds, so it scrolls smoothly
+   the main action. Playfair Display for titles, JetBrains Mono for everything short
+   (tabs, buttons, setting names, numbers), and the system's own sans-serif
+   only for sentences, where mono reads slowly. No blur, blend layers or fixed backgrounds, so it scrolls smoothly
    on any phone. This page runs on modern browsers only (the display's CSS
    stays Safari 12 safe). */
 
@@ -23,7 +24,7 @@
 
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --text: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; /* numbers */
+  --text: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -37,7 +38,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100vh;
-  font: 400 15px/1.55 var(--sans);
+  font: 400 14.5px/1.55 var(--text);
   color: var(--ink);
   /* a hint of sky at the top, scrolling with the page */
   background: linear-gradient(180deg, #e6eff7, var(--bg) 300px) no-repeat, var(--bg);
@@ -537,52 +538,54 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 /* the hidden frame that draws wallpaper thumbnails */
 .thumb-maker { position: fixed; left: -3000px; top: 0; width: 400px; height: 300px; border: 0; pointer-events: none; }
 
-/* numbers and times in mono, so they line up and read as data */
-.stepper-val, .times, .when, .weather b, .preset b, .order-at, .nightbar-marks,
-.place-text span, .pic-badge, .status { font-family: var(--text); }
+/* sentences in the plain sans: mono is the character, but it reads slowly
+   and wraps early in anything longer than a label */
+.hint, .row-note, .panel-sub, .say, .soon-empty, .dates-empty, .pics-empty,
+.qr-empty, .place-none, .drop-text p, .crop-panel .hint { font-family: var(--sans); }
+.row-note { font-size: 13px; }
 .when, .times, .nightbar-marks, .place-text span, .pic-badge, .status { font-size: 12px; }
 
 /* ---------- dark ---------- */
 .theme-btn { border-color: transparent; background: transparent; color: var(--muted); }
 .theme-btn:hover { color: var(--ink); }
 :root[data-theme="dark"] {
+  /* near-black, a touch cool, with the blue kept for accents */
   color-scheme: dark;
-  --bg: #111327;
-  --surface: #1a1d36;
-  --subtle: #232744;
-  --hover: #20243f;
-  --line: rgba(220, 226, 255, 0.09);
-  --line-strong: rgba(220, 226, 255, 0.17);
-  --ink: #e9ebf7;
-  --muted: #a4aacc;
-  --accent: #74a9e0;
+  --bg: #0c0d10;
+  --surface: #15161b;
+  --subtle: #1e2026;
+  --hover: #1a1c21;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --ink: #ececf1;
+  --muted: #9b9eab;
+  --accent: #5287c8;
   --accent-bright: var(--accent);
-  --accent-soft: rgba(95, 155, 216, 0.16);
-  --warn: #f0a37f;
-  --on: #2a2f50;
-  --pill-line: rgba(116, 169, 224, 0.4);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-up: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --accent-soft: rgba(82, 135, 200, 0.15);
+  --warn: #e89b78;
+  --on: #262830;
+  --pill-line: rgba(82, 135, 200, 0.45);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-up: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
-[data-theme="dark"] body { background: linear-gradient(180deg, #171b3a, var(--bg) 360px) no-repeat, var(--bg); }
-[data-theme="dark"] .top { background: rgba(17, 19, 39, 0.97); }
-[data-theme="dark"] ::-webkit-scrollbar-thumb { background-color: rgba(220, 226, 255, 0.18); }
-[data-theme="dark"] .btn-main { color: #0f1530; }
-[data-theme="dark"] .btn-main:hover { background: #86b5e6; }
-[data-theme="dark"] .btn-main:active { background: #68a0d9; }
-[data-theme="dark"] .tile-check, [data-theme="dark"] .screen-sent { color: #0f1530; }
-[data-theme="dark"] .frame-hole { background: linear-gradient(160deg, #35557c, #283a58); }
-[data-theme="dark"] .switch:not(.is-on) { background: #3a3e5e; }
-[data-theme="dark"] .status.is-error { background: #3d3418; }
-[data-theme="dark"] .date-icon { background: #243352; }
-[data-theme="dark"] .date-icon.kind-birthday { background: #3b3620; }
-[data-theme="dark"] .date-icon.kind-anniversary { background: #253a2a; }
-[data-theme="dark"] .frame-screen { background: #232744; }
-[data-theme="dark"] .nightbar-band { background: #6b72b8; }
-[data-theme="dark"] .pic-badge { background: rgba(26, 29, 54, 0.92); }
+[data-theme="dark"] body { background: linear-gradient(180deg, #11151d, var(--bg) 300px) no-repeat, var(--bg); }
+[data-theme="dark"] .top { background: rgba(12, 13, 16, 0.97); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.16); }
+[data-theme="dark"] .btn-main { color: #fff; }
+[data-theme="dark"] .btn-main:hover { background: #5d92d2; }
+[data-theme="dark"] .btn-main:active { background: #4579b8; }
+[data-theme="dark"] .switch:not(.is-on) { background: #2e3038; }
+[data-theme="dark"] .status.is-error { background: #352e19; }
+[data-theme="dark"] .date-icon { background: #1b2433; }
+[data-theme="dark"] .date-icon.kind-birthday { background: #302b1b; }
+[data-theme="dark"] .date-icon.kind-anniversary { background: #1c2b20; }
+[data-theme="dark"] .frame-screen { background: #1e2026; }
+[data-theme="dark"] .frame-hole { background: linear-gradient(160deg, #22324a, #18212f); }
+[data-theme="dark"] .nightbar-band { background: #3f5687; }
+[data-theme="dark"] .pic-badge { background: rgba(21, 22, 27, 0.92); }
 [data-theme="dark"] .field input[type="date"] { color-scheme: dark; }
-[data-theme="dark"] input[type="range"] { background: linear-gradient(90deg, var(--accent-bright) var(--fill, 0%), #3a3e5e var(--fill, 0%)); }
-[data-theme="dark"] input[type="range"]::-webkit-slider-thumb { background: #e9ebf7; }
+[data-theme="dark"] input[type="range"] { background: linear-gradient(90deg, var(--accent) var(--fill, 0%), #2e3038 var(--fill, 0%)); }
+[data-theme="dark"] input[type="range"]::-webkit-slider-thumb { background: #ececf1; }
 /* QR codes stay dark on white, or phones can't read them */
 [data-theme="dark"] .qr-box:not(.is-empty) { background: #fff; }
 [data-theme="dark"] .qr-box:not(.is-empty) .qr-label { color: #4b5480; }
@@ -620,7 +623,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
     background: rgba(250, 247, 240, 0.98);
     border-top: 1px solid var(--line);
   }
-  [data-theme="dark"] .tabs { background: rgba(17, 19, 39, 0.98); }
+  [data-theme="dark"] .tabs { background: rgba(12, 13, 16, 0.98); }
   .tab { flex: 1; flex-direction: column; gap: 2px; min-height: 50px; padding: 0 2px; }
   .tab span { display: block; font-size: 12px; }
   .tab .ico { width: 21px; height: 21px; }

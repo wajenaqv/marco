@@ -378,7 +378,7 @@ function setTheme(t) {
   themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
   themeBtn.title = dark ? "light mode" : "dark mode";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? "#111327" : "#faf9f6";
+  if (meta) meta.content = dark ? "#0c0d10" : "#faf9f6";
 }
 setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 themeBtn.addEventListener("click", () => {
