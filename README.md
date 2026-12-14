@@ -106,6 +106,7 @@ and common errors.
 
 - [Setup, step by step](docs/setup.md): from a new Cloudflare account to your own domain, free plan limits and common errors
 - [Devices](docs/devices.md): iPads, Android tablets and phones, laptops, and the frame build
+- [The original build](docs/devices.md#the-original-build): the exact IKEA frame, parts and settings the first Marco uses
 - [Features](docs/features.md): every screen, gesture and setting
 - [Spotify](docs/spotify.md): song, album art and controls
 - [Wallpapers](docs/wallpapers.md): the ten included, and adding your own
