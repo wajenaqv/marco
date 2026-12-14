@@ -24,7 +24,6 @@
   --frame: #e9d5bf; /* the window's frame: sun-warmed plaster */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 0 0.34 1.1 0 0 0 -0.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.93 1.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-alpha: 0.26;
 
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -130,19 +129,6 @@ input { caret-color: var(--accent-bright); }
 .status.is-error { color: var(--ink); background: #fbf1d6; }
 .status.is-error i { background: #b7791f; }
 
-/* film grain over the whole page, like the illustration. One fixed layer
-   with no blending, drawn once and moved by the compositor, so scrolling
-   stays smooth. Dialogs sit in the top layer, above it. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  background: var(--grain) 0 0 / 180px 180px;
-  opacity: var(--grain-alpha);
-}
-
 /* ---------- the view, at the top of Now ---------- */
 .view {
   position: relative;
@@ -155,7 +141,7 @@ body::after {
   isolation: isolate;
 }
 .view-art, .view-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* stronger grain on the painting itself */
+/* grain only on the painting, so it reads as printed; the page stays clean */
 .view::after { content: ""; position: absolute; inset: 0; background: var(--grain) 0 0 / 180px 180px; opacity: 0.55; pointer-events: none; }
 .view.is-dusk::after { background-image: var(--grain-light); background-size: 140px 140px; opacity: 0.4; }
 .view-text { position: relative; z-index: 1; padding: clamp(18px, 2.6vw, 30px) clamp(18px, 2.8vw, 34px); max-width: 60%; }
@@ -634,7 +620,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   --on: #262830;
   --pill-line: rgba(82, 135, 200, 0.45);
   --frame: #23253a;
-  --grain-alpha: 0.5;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-up: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
@@ -739,8 +724,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   .switch i, .frame-hole, .nightbar-band { transition-duration: 0.01s; }
 }
 
-/* grain in the dark: pale specks, very faint */
-[data-theme="dark"] body::after { background-image: var(--grain-light); background-size: 140px 140px; opacity: 0.14; }
 [data-theme="dark"] .view { box-shadow: inset 0 0 0 1px var(--line); }
 @media (max-width: 720px) {
   .view { height: 176px; margin-bottom: 14px; border-radius: 14px; }
