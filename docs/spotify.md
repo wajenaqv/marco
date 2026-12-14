@@ -47,7 +47,7 @@ buttons).
   only when the song changes, or never.
 - **A tap** on home or photos fades in play, pause and skip.
 - **The song's name** opens the **music** screen: big cover, progress bar and
-  big buttons. Add the music screen to the row on the remote's Layout card.
+  big buttons. Add the music screen to the row on the remote's Look tab (Screens card).
 - **Spotify Jam**: start a Jam in the Spotify app, copy its invite link, and
   paste it on the remote. The display's Wi-Fi screen turns it into a QR code
   guests can scan. It clears itself after 6 hours.

@@ -201,7 +201,7 @@ export function clockText(left) {
   return (h ? h + ":" + pad(m) : m) + ":" + pad(s % 60);
 }
 
-function timerAct(t, act, now, minutes) {
+export function timerAct(t, act, now, minutes) {
   const left = timerLeft(t, now);
   if (act === "start") return { end: now + minutes * 60000, total: minutes * 60000 };
   if (act === "stop") return null;

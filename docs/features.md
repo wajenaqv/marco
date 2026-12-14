@@ -16,7 +16,7 @@ The display has a row of screens you swipe between, left and right:
 | **Up next** | Birthdays, anniversaries and plans coming up |
 | **Music** | Big album cover, song, progress bar and play, pause and skip |
 
-Home is always in the row. On the remote's **Layout** card you choose which
+Home is always in the row. On the remote's **Look** tab, the **Screens** card, you choose which
 others are in it and their order, what a swipe up and a swipe down bring
 (the **timer**, the **Wi-Fi** code, or nothing), and which screen the display
 goes back to after a while (where it was, home, or photos).

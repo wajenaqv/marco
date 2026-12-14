@@ -1,119 +1,205 @@
 <!doctype html>
-<html lang="en" class="desk-remote-html">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Marco remote</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#cfe6f5" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet" />
   </head>
-  <body class="desk-remote">
-    <!-- The remote for the iPad desk display (desk/index.html), for a PC:
-         changes what the iPad shows. Needs its own secret, the control key, in
-         the link as #key= (after the #, so it never reaches a server log). It
-         saves to /api/desk/state (worker/index.js); the iPad asks there every
-         5 seconds. The Wi-Fi for the QR code goes to /api/desk/wifi, a Spotify Jam's link to /api/desk/jam, and play, pause and skip to /api/desk/player. Photos for photo mode are made smaller here, in the
-         browser, then sent to /api/desk/photos. src/desk/remote.js. -->
-    <main class="desk-inner">
-      <div class="desk-head">
-        <span class="marco-brand"><img src="/mark.svg" alt="" /><span class="marco-name">Marco</span><span class="marco-sub">remote</span></span>
-        <span class="desk-today" id="status"></span>
-      </div>
-      <!-- in the preview only: back to the iPad page, in the same frame -->
-      <a class="desk-choice desk-remote-link" id="ipad-link" href="index.html" style="display: none">back to the display page</a>
-      <nav class="remote-nav" aria-label="parts of this page">
-        <a href="#now">now</a><a href="#settings">settings</a><a href="#dates">dates</a><a href="#photos">photos</a><a href="#wifi">wifi</a>
-      </nav>
-      <div class="remote-now" id="now">
-      <section class="desk-card desk-remote-card">
-        <h2 class="desk-card-title">screen on the display</h2>
-        <div id="viewbox"></div>
-      </section>
-      <section class="desk-card desk-remote-card">
-        <h2 class="desk-card-title">spotify</h2>
-        <!-- what's playing, with play, pause and skip (/api/desk/player) -->
-        <p class="desk-photo-note" id="sp-now"></p>
-        <div class="desk-seg" id="sp-ctl">
-          <button type="button" class="desk-choice" data-act="previous">previous</button>
-          <button type="button" class="desk-choice" data-act="toggle" id="sp-toggle">play</button>
-          <button type="button" class="desk-choice" data-act="next">next</button>
+  <body>
+    <!-- The remote for the Marco display (desk/index.html). It runs on a modern
+         phone, tablet or computer, so unlike the display it can use modern CSS.
+         Needs the control key in the link as #key= (after the #, so it never
+         reaches a server log). Code: src/desk/remote*.js, look: remote.css.
+         Settings go to /api/desk/state as small patches; the display asks
+         there every 5 seconds. -->
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="top-in">
+        <div class="brand">
+          <img src="/mark.svg" alt="" width="26" height="32" />
+          <span class="brand-name">Marco</span>
+          <span class="brand-sub">remote</span>
         </div>
-        <span class="desk-photo-say" id="sp-say"></span>
-      </section>
-      <section class="desk-card desk-remote-card">
-        <h2 class="desk-card-title">timer</h2>
-        <div id="timerbox"></div>
-      </section>
+        <nav class="tabs" id="tabs" aria-label="parts of the remote"></nav>
+        <div class="top-side">
+          <span class="weather" id="weather" hidden></span>
+          <span class="status" id="status" role="status" aria-live="polite"><i></i><span>connecting</span></span>
+        </div>
       </div>
-      <h2 class="remote-h" id="settings">settings</h2>
-      <div id="setbox"></div>
-      <h2 class="remote-h">more</h2>
-      <section class="desk-card desk-remote-card" id="dates">
-        <h2 class="desk-card-title">dates</h2>
-        <!-- birthdays, anniversaries and other dates, in the desk database
-             (/api/desk/items with the control key) -->
-        <p class="desk-photo-note" id="dates-note"></p>
-        <form class="desk-wifi-form" id="date-form" autocomplete="off">
-          <label class="desk-field">name <input type="text" id="date-title" maxlength="80" /></label>
-          <div class="desk-set-row">
-            <div class="desk-set-label">kind</div>
-            <div class="desk-seg" id="date-kind"></div>
+    </header>
+
+    <main class="shell">
+      <a class="demo-link" id="demo-link" href="./?demo" hidden>preview: open the display page</a>
+
+      <!-- now: what's on the display, music, the timer, what's coming up -->
+      <section class="panel" data-panel="now" aria-labelledby="h-now">
+        <div class="panel-head">
+          <h1 id="h-now">Buongiorno</h1>
+          <p class="panel-sub" id="now-sub"></p>
+        </div>
+        <div class="now">
+          <div class="now-main">
+          <article class="card tint-sky" id="card-screens">
+            <div class="card-head">
+              <div><p class="kicker">on the display</p><h2>Show a screen</h2></div>
+              <button type="button" class="btn" id="reload">reload display</button>
+            </div>
+            <div class="screens" id="screens"></div>
+            <p class="hint" id="screens-say">Tap one and the display switches within about 5 seconds.</p>
+          </article>
+
+          <article class="card tint-leaf" id="card-music">
+            <div class="card-head"><div><p class="kicker">spotify</p><h2>Now playing</h2></div></div>
+            <div class="music" id="music"></div>
+          </article>
+          <article class="card tint-sand" id="card-quick">
+            <div class="card-head">
+              <div><p class="kicker">the look</p><h2>Quick changes</h2></div>
+              <button type="button" class="btn btn-quiet" data-go="look">all settings</button>
+            </div>
+            <div class="quick" id="quick"></div>
+          </article>
           </div>
-          <div class="desk-set-row">
-            <div class="desk-set-label">repeats</div>
-            <div class="desk-seg" id="date-repeat"></div>
+          <div class="now-side">
+          <article class="card tint-lemon" id="card-timer">
+            <div class="card-head"><div><p class="kicker">kitchen, study, tea</p><h2>Timer</h2></div></div>
+            <div class="timer" id="timer"></div>
+          </article>
+
+          <article class="card tint-sand" id="card-soon">
+            <div class="card-head">
+              <div><p class="kicker">dates</p><h2>Coming up</h2></div>
+              <button type="button" class="btn btn-quiet" data-go="dates">all dates</button>
+            </div>
+            <ul class="soon" id="soon"></ul>
+          </article>
           </div>
-          <label class="desk-field">date <input type="date" id="date-day" /></label>
-          <label class="desk-field" id="date-end-field">last day, for something over several days (optional) <input type="date" id="date-end" /></label>
-          <button type="submit" class="desk-choice is-on" id="date-save">add</button>
-          <button type="button" class="desk-choice" id="date-cancel">cancel</button>
-          <span class="desk-photo-say" id="date-say"></span>
-        </form>
-        <ul class="desk-dates" id="date-list"></ul>
+        </div>
       </section>
-      <section class="desk-card desk-remote-card" id="photos">
-        <h2 class="desk-card-title">photos</h2>
-        <p class="desk-photo-note" id="photo-note"></p>
-        <div class="desk-photo-meter"><i id="photo-meter"></i></div>
-        <label class="desk-choice desk-upload">
-          add photos
-          <input type="file" id="photo-input" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
-        </label>
-        <span class="desk-photo-say" id="photo-say"></span>
-        <div class="desk-pics" id="thumbs"></div>
+
+      <!-- look: every display setting -->
+      <section class="panel" data-panel="look" aria-labelledby="h-look" hidden>
+        <div class="panel-head">
+          <h1 id="h-look">The look</h1>
+          <p class="panel-sub">Every change shows on the display within about 5 seconds.</p>
+        </div>
+        <div class="masonry" id="look"></div>
       </section>
-      <section class="desk-card desk-remote-card" id="wifi">
-        <h2 class="desk-card-title">wifi</h2>
-        <!-- the home Wi-Fi, for the QR code on the iPad's wifi screen. Saved in
-             the desk database; the password is never shown here again -->
-        <form class="desk-wifi-form" id="wifi-form" autocomplete="off">
-          <p class="desk-photo-note" id="wifi-note"></p>
-          <label class="desk-field">network name <input type="text" id="wifi-ssid" maxlength="32" spellcheck="false" autocapitalize="off" /></label>
-          <label class="desk-field">password <input type="password" id="wifi-pass" maxlength="63" autocomplete="new-password" /></label>
-          <div class="desk-set-row">
-            <div class="desk-set-label">security</div>
-            <div class="desk-seg" id="wifi-sec"></div>
+
+      <!-- photos: upload, crop, remove -->
+      <section class="panel" data-panel="photos" aria-labelledby="h-photos" hidden>
+        <div class="panel-head">
+          <h1 id="h-photos">Photos</h1>
+          <p class="panel-sub" id="photo-sub"></p>
+        </div>
+        <article class="card tint-sky photo-card">
+          <div class="drop" id="drop">
+            <div class="drop-text">
+              <h2>Add photos</h2>
+              <p class="hint">Drop them here or pick them. They're resized in this browser to fit the display, so the originals never leave it. iPhone HEIC photos work too.</p>
+              <div class="meter" aria-hidden="true"><i id="photo-meter"></i></div>
+              <p class="hint" id="photo-count"></p>
+            </div>
+            <label class="btn btn-main upload">
+              <span>choose photos</span>
+              <input type="file" id="photo-input" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
+            </label>
           </div>
-          <button type="submit" class="desk-choice is-on">save</button>
-          <button type="button" class="desk-choice" id="wifi-forget">forget it</button>
-          <span class="desk-photo-say" id="wifi-say"></span>
-        </form>
+          <p class="say" id="photo-say" aria-live="polite"></p>
+        </article>
+        <div class="pics" id="pics"></div>
       </section>
-      <section class="desk-card desk-remote-card">
-        <h2 class="desk-card-title">spotify jam</h2>
-        <!-- a Jam's invite link (Spotify on the phone: start a Jam, Share, copy
-             link), for a QR code beside the Wi-Fi's on the iPad. It goes by
-             itself after 6 hours -->
-        <form class="desk-wifi-form" id="jam-form" autocomplete="off">
-          <p class="desk-photo-note" id="jam-note"></p>
-          <label class="desk-field">invite link <input type="url" id="jam-link" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="https://spotify.link/..." /></label>
-          <button type="submit" class="desk-choice is-on">show it</button>
-          <button type="button" class="desk-choice" id="jam-clear">clear it</button>
-          <span class="desk-photo-say" id="jam-say"></span>
-        </form>
+
+      <!-- dates: birthdays, anniversaries, trips -->
+      <section class="panel" data-panel="dates" aria-labelledby="h-dates" hidden>
+        <div class="panel-head">
+          <h1 id="h-dates">Dates</h1>
+          <p class="panel-sub" id="dates-sub"></p>
+        </div>
+        <div class="grid grid-dates">
+          <article class="card tint-lemon date-form-card">
+            <form id="date-form" autocomplete="off">
+              <div class="card-head"><div><p class="kicker" id="date-kicker">new date</p><h2 id="date-form-title">Add a date</h2></div></div>
+              <label class="field"><span>name</span><input type="text" id="date-title" maxlength="80" placeholder="Sam's birthday" /></label>
+              <div class="field"><span>kind</span><div class="seg" id="date-kind"></div></div>
+              <div class="field"><span>repeats</span><div class="seg" id="date-repeat"></div></div>
+              <div class="field-pair">
+                <label class="field"><span>date</span><input type="date" id="date-day" /></label>
+                <label class="field" id="date-end-field"><span>last day (optional)</span><input type="date" id="date-end" /></label>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn btn-main" id="date-save">add date</button>
+                <button type="button" class="btn" id="date-cancel" hidden>cancel</button>
+              </div>
+              <p class="say" id="date-say" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="card tint-sand span-2">
+            <div class="card-head"><div><p class="kicker">soonest first</p><h2>Your dates</h2></div></div>
+            <ul class="dates" id="date-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- share: the Wi-Fi and Spotify Jam QR codes -->
+      <section class="panel" data-panel="share" aria-labelledby="h-share" hidden>
+        <div class="panel-head">
+          <h1 id="h-share">Share</h1>
+          <p class="panel-sub">QR codes guests can scan from the display's Wi-Fi screen.</p>
+        </div>
+        <div class="grid grid-share">
+          <article class="card tint-sky">
+            <form id="wifi-form" autocomplete="off">
+              <div class="card-head">
+                <div><p class="kicker">for guests</p><h2>Wi-Fi</h2></div>
+                <button type="button" class="btn" data-show="wifi">show on display</button>
+              </div>
+              <div class="qr-row">
+                <div class="qr-box" id="wifi-qr"></div>
+                <div class="qr-side">
+                  <p class="hint" id="wifi-note"></p>
+                  <label class="field"><span>network name</span><input type="text" id="wifi-ssid" maxlength="32" spellcheck="false" autocapitalize="off" /></label>
+                  <div class="field"><span>security</span><div class="seg" id="wifi-sec"></div></div>
+                  <label class="field" id="wifi-pass-field"><span>password</span><input type="password" id="wifi-pass" maxlength="63" autocomplete="new-password" /></label>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn btn-main">save wi-fi</button>
+                <button type="button" class="btn" id="wifi-forget">forget it</button>
+              </div>
+              <p class="say" id="wifi-say" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="card tint-leaf">
+            <form id="jam-form" autocomplete="off">
+              <div class="card-head">
+                <div><p class="kicker">spotify</p><h2>Jam</h2></div>
+                <button type="button" class="btn" data-show="wifi">show on display</button>
+              </div>
+              <div class="qr-row">
+                <div class="qr-box" id="jam-qr"></div>
+                <div class="qr-side">
+                  <p class="hint" id="jam-note"></p>
+                  <label class="field"><span>invite link</span><input type="url" id="jam-link" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="https://spotify.link/..." /></label>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn btn-main">show the jam</button>
+                <button type="button" class="btn" id="jam-clear">clear it</button>
+              </div>
+              <p class="say" id="jam-say" aria-live="polite"></p>
+            </form>
+          </article>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/desk/remote.js"></script>
