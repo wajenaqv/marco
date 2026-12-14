@@ -23,6 +23,7 @@ function draw() {
   t.appendChild(el("span", "", place ? coords(place) : "set when Marco was installed"));
   nowEl.appendChild(t);
   clearBtn.hidden = !place;
+  dispatchEvent(new CustomEvent("marco-place", { detail: place }));
 }
 
 function load() {

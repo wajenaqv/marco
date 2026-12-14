@@ -21,6 +21,7 @@
   --warn: #9a3b1b;
   --on: var(--surface); /* the chosen tab on its track */
   --pill-line: rgba(47, 102, 168, 0.35);
+  --frame: #e7dfce; /* the window's painted wood */
 
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -135,8 +136,40 @@ input { caret-color: var(--accent-bright); }
 .panel-head h1 { font-family: var(--display); font-size: clamp(26px, 2.8vw, 32px); line-height: 1.15; }
 .panel-sub { margin-top: 6px; color: var(--muted); font-size: 14px; max-width: 72ch; }
 
-.now { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
-.now-main, .now-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* ---------- now: a window of four panes ----------
+   A painted frame, a cross bar (the grid's gap) between the panes, and a
+   sill under it */
+.window {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  background: var(--frame);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(31, 35, 88, 0.08);
+}
+.pane { min-width: 0; padding: 20px; background: var(--surface); border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line); }
+.sill { height: 14px; margin: 0 -10px 22px; background: var(--frame); border-radius: 3px 3px 8px 8px; box-shadow: inset 0 -2px 0 var(--line-strong), 0 4px 10px rgba(31, 35, 88, 0.08); }
+.below { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+
+.pane .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pane .music { grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); gap: 20px; }
+.p-timer .timer { display: grid; grid-template-columns: minmax(140px, 180px) minmax(0, 1fr); column-gap: 26px; align-items: center; }
+.p-timer .ring { grid-row: 1 / span 2; width: 100%; }
+.p-timer .presets { margin-top: 0; }
+.p-timer .timer-ctl { justify-content: flex-start; }
+
+/* outside: the view through the window */
+.wx-main { display: flex; align-items: center; gap: 16px; }
+.wx-ico { width: 52px; height: 52px; color: var(--accent); stroke-width: 1.3; }
+.wx-temp { font-family: var(--display); font-weight: 700; font-size: 68px; line-height: 1; }
+.wx-temp small { position: relative; top: -0.8em; margin-left: 2px; font-family: var(--text); font-weight: 500; font-size: 0.4em; }
+.wx-what { margin-top: 8px; font-size: 15px; }
+.wx-facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 20px 0 0; }
+.wx-facts dt { font-size: 12px; color: var(--muted); }
+.wx-facts dd { margin: 2px 0 0; font-weight: 500; }
+.wx-place { display: flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+.wx-place .ico { width: 15px; height: 15px; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .span-2 { grid-column: span 2; }
 .grid-share { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -154,7 +187,7 @@ input { caret-color: var(--accent-bright); }
   min-width: 0;
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.card h2 { font-family: var(--display); font-size: 20px; line-height: 1.2; }
+.card h2, .pane h2 { font-family: var(--display); font-size: 20px; line-height: 1.2; }
 .hint { color: var(--muted); font-size: 13.5px; }
 .say { margin-top: 10px; font-size: 13px; }
 .say:empty { display: none; }
@@ -565,6 +598,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   --warn: #e89b78;
   --on: #262830;
   --pill-line: rgba(82, 135, 200, 0.45);
+  --frame: #24262d;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-up: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
@@ -592,8 +626,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1180px) {
-  .now { grid-template-columns: 1fr; }
-  .now-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .below { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-dates .span-2 { grid-column: span 1; }
   .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -603,6 +636,9 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 @media (max-width: 900px) {
   .tab span { display: none; }
   .grid-share { grid-template-columns: 1fr; }
+  /* one column of panes */
+  .window { grid-template-columns: 1fr; }
+  .below { grid-template-columns: 1fr; }
 }
 /* phones: the tabs become a bar along the bottom */
 @media (max-width: 720px) {
@@ -629,15 +665,23 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   .tab .ico { width: 21px; height: 21px; }
   .tab.is-on { box-shadow: none; background: var(--accent-soft); color: var(--accent); }
   .shell { padding: 18px 12px calc(96px + env(safe-area-inset-bottom)); }
-  .grid, .grid-share, .now-side { grid-template-columns: 1fr; gap: 12px; }
-  .now, .now-main { gap: 12px; }
+  .grid, .grid-share { grid-template-columns: 1fr; gap: 12px; }
+  .window { padding: 10px; gap: 8px; }
+  .pane { padding: 16px; }
+  .sill { margin: 0 -6px 16px; }
+  .below { gap: 12px; }
+  .p-timer .timer { grid-template-columns: 1fr; justify-items: center; }
+  .p-timer .ring { grid-row: auto; width: min(170px, 100%); }
+  .p-timer .presets { margin-top: 14px; }
+  .p-timer .timer-ctl { justify-content: center; }
+  .wx-temp { font-size: 56px; }
   .grid .span-2, .grid-dates .span-2 { grid-column: auto; }
   .masonry { columns: 1; }
   .masonry > .card { margin-bottom: 12px; }
   .card { padding: 16px; }
   .card-head { flex-wrap: wrap; }
   .screens { gap: 8px; }
-  .music { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .music, .pane .music { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; }
   .music-title { font-size: 19px; }
   .player { grid-column: 1 / -1; }
   .drop { flex-direction: column; align-items: stretch; }

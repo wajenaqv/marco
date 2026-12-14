@@ -52,43 +52,55 @@
           <h1 id="h-now">Buongiorno</h1>
           <p class="panel-sub" id="now-sub"></p>
         </div>
-        <div class="now">
-          <div class="now-main">
-          <article class="card tint-sky" id="card-screens">
+        <!-- The Now tab is a window: a painted frame and a cross
+             bar making four panes, with the rest set out below it like things
+             on the sill -->
+        <div class="window">
+          <article class="pane p-screens" id="card-screens">
             <div class="card-head">
               <div><h2>Show a screen</h2></div>
-              <button type="button" class="btn" id="reload">reload display</button>
+              <button type="button" class="btn btn-sm" id="reload">reload display</button>
             </div>
             <div class="screens" id="screens"></div>
             <p class="hint" id="screens-say">Tap one and the display switches within about 5 seconds.</p>
           </article>
 
-          <article class="card tint-leaf" id="card-music">
+          <article class="pane p-music" id="card-music">
             <div class="card-head"><div><h2>Now playing</h2></div></div>
             <div class="music" id="music"></div>
           </article>
-          <article class="card tint-sand" id="card-quick">
+
+          <article class="pane p-timer" id="card-timer">
+            <div class="card-head"><div><h2>Timer</h2></div></div>
+            <div class="timer" id="timer"></div>
+          </article>
+
+          <article class="pane p-outside" id="card-weather">
+            <div class="card-head">
+              <div><h2>Outside</h2></div>
+              <button type="button" class="btn btn-quiet btn-sm" data-go="look">change place</button>
+            </div>
+            <div class="wx" id="wx"><p class="hint">The weather comes in a moment.</p></div>
+          </article>
+        </div>
+        <div class="sill" aria-hidden="true"></div>
+
+        <div class="below">
+          <article class="card" id="card-quick">
             <div class="card-head">
               <div><h2>Quick changes</h2></div>
               <button type="button" class="btn btn-quiet" data-go="look">all settings</button>
             </div>
             <div class="quick" id="quick"></div>
           </article>
-          </div>
-          <div class="now-side">
-          <article class="card tint-lemon" id="card-timer">
-            <div class="card-head"><div><h2>Timer</h2></div></div>
-            <div class="timer" id="timer"></div>
-          </article>
 
-          <article class="card tint-sand" id="card-soon">
+          <article class="card" id="card-soon">
             <div class="card-head">
               <div><h2>Coming up</h2></div>
               <button type="button" class="btn btn-quiet" data-go="dates">all dates</button>
             </div>
             <ul class="soon" id="soon"></ul>
           </article>
-          </div>
         </div>
       </section>
 

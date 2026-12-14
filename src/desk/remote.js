@@ -44,9 +44,35 @@ function loadWeather() {
       box.innerHTML = icon(m[0]) + "<b>" + Math.round(w.temp) + "°</b><span>" + m[1] + (w.humidity != null ? " · " + w.humidity + "%" : "") + "</span>";
       box.title = "weather at the display";
       box.hidden = false;
+      drawOutside(w, m);
     })
     .catch(() => {});
 }
+
+// the Outside pane on Now: the view through the window
+let placeName = "";
+function drawOutside(w, m) {
+  const box = $("wx");
+  const air = w.warn === "dusty" ? "dusty air" : w.warn === "hazy" || (w.aqi != null && w.aqi > 100) ? "hazy air" : w.aqi != null ? (w.aqi <= 50 ? "clean air" : "fair air") : "";
+  box.innerHTML =
+    '<div class="wx-main">' + icon(m[0], "wx-ico") + '<span class="wx-temp">' + Math.round(w.temp) + "<small>°</small></span></div>" +
+    '<p class="wx-what">' + (m[1] || "outside") + "</p>" +
+    '<dl class="wx-facts">' +
+    (w.humidity != null ? "<div><dt>humidity</dt><dd>" + w.humidity + "%</dd></div>" : "") +
+    (air ? "<div><dt>air</dt><dd>" + air + "</dd></div>" : "") +
+    "</dl>" +
+    '<p class="wx-place" id="wx-place"></p>';
+  showPlace();
+}
+function showPlace() {
+  const p = $("wx-place");
+  if (p) p.innerHTML = placeName ? icon("pin") + "<span></span>" : "";
+  if (placeName) p.lastChild.textContent = placeName;
+}
+addEventListener("marco-place", (e) => {
+  placeName = e.detail && e.detail.name ? e.detail.name : "";
+  showPlace();
+});
 
 // ---- tabs ----
 const TABS = [
