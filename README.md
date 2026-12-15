@@ -125,3 +125,8 @@ The wallpapers and clock styles come from
 Windows and macOS. Weather from [Open-Meteo](https://open-meteo.com). The
 keep-awake trick uses the video from
 [NoSleep.js](https://github.com/richtr/NoSleep.js).
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it. The fonts are under the SIL
+Open Font License.
